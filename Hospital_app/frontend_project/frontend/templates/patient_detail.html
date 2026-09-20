@@ -195,6 +195,10 @@
             border: 1px solid #f1f5f9;
             padding: 10px 14px;
             border-radius: 6px;
+
+             /* Fix long UIDs */
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .label {
@@ -610,6 +614,7 @@
                         <div class="info-block">
                             <span class="label">Series UID</span>
                             <span class="value">{{ study.series_uid|default:"N/A" }}</span>
+                            
                         </div>
                     </div>
 
