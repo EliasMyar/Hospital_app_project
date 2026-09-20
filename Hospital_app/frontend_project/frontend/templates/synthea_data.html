@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthGuard ML | Synthea Data Selection</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent-shield: #10b981;
+      --accent-attack: #ef4444;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 5%;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .logo a,
+    .logo a:visited,
+    .logo a:hover,
+    .logo a:active,
+    .logo a:focus {
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .logo-badge {
+      background: var(--primary);
+      color: white;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    nav {
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--text-main);
+    }
+
+    .hero {
+      padding: 6rem 5% 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      background: rgba(2, 132, 199, 0.15);
+      border: 1px solid rgba(2, 132, 199, 0.3);
+      color: #38bdf8;
+      border-radius: 50px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, #38bdf8 0%, #10b981 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 800px;
+      margin: 0 auto 1rem;
+      text-align: left;
+    }
+
+    .principle-box {
+      max-width: 900px;
+      margin: 2rem auto 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 1.5rem 1.75rem;
+      text-align: left;
+    }
+
+    .principle-box h4 {
+      color: #38bdf8;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .principle-box p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .note-box {
+      max-width: 900px;
+      margin: 1.25rem auto 0;
+      background: rgba(2, 132, 199, 0.08);
+      border: 1px solid rgba(2, 132, 199, 0.3);
+      border-radius: 10px;
+      padding: 1.25rem 1.75rem;
+      text-align: left;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .note-box strong {
+      color: var(--text-main);
+    }
+
+    .section-title {
+      text-align: center;
+      max-width: 700px;
+      margin: 4rem auto 2.5rem;
+      padding: 0 5%;
+    }
+
+    .section-title h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title p {
+      color: var(--text-muted);
+    }
+
+    .section-title.included h2 { color: var(--accent-shield); }
+    .section-title.excluded h2 { color: var(--accent-attack); }
+
+    .grid-section {
+      max-width: 1200px;
+      margin: 0 auto 4rem;
+      padding: 0 5%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.75rem;
+      position: relative;
+      border-top: 3px solid var(--border-color);
+    }
+
+    .card.include {
+      border-top-color: var(--accent-shield);
+    }
+
+    .card.exclude {
+      border-top-color: var(--accent-attack);
+      opacity: 0.88;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 50px;
+      white-space: nowrap;
+    }
+
+    .tag.include {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-shield);
+    }
+
+    .tag.exclude {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-attack);
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .excluded-cols {
+      font-size: 0.82rem;
+      color: #38bdf8;
+      background: rgba(2, 132, 199, 0.1);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid rgba(2, 132, 199, 0.25);
+    }
+
+    .excluded-cols b {
+      color: var(--text-main);
+    }
+
+    .workflow-section {
+      background: #090d16;
+      padding: 4rem 5%;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .flow-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .flow-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      max-width: 220px;
+    }
+
+    .flow-box h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.4rem;
+      color: #38bdf8;
+    }
+
+    .flow-box p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .flow-arrow {
+      font-size: 1.5rem;
+      color: var(--border-color);
+    }
+
+    footer {
+      padding: 3rem 5%;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      border-top: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+     <a href="/">HealthGuard</a> <span class="logo-badge">Research Lab</span>
+    </div>
+    <nav>
+      <a href="/overview/">Overview</a>
+      <a href="/dataSelection/">Synthetic Data</a>
+      <a href="/ml-defenses/">ML Defenses</a>
+      <a href="/adversarial-testing/">Adversarial Testing</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="overview">
+    <span class="hero-tag">Synthea™ Synthetic Dataset</span>
+    <h1>Data Selection for the <span>Clinical Records Platform</span></h1>
+    <p>
+      For this project, the importance of a dataset is judged by the risk it would pose to a patient's health if exploited by an unauthorized entity. The datasets selected for this work consist solely of information that could compromise a patient's health if disclosed or made unavailable — everything else has been left out.
+    </p>
+
+    <div class="principle-box">
+      <h4>Selection Principle</h4>
+      <p>
+        All information that can help a clinician diagnose a patient is considered relevant, and therefore a risk to the patient's health: if that information becomes inaccessible (e.g. a denial-of-service condition), the patient's treatment is slowed, which can cost the patient their life. Datasets are marked <strong style="color:#10b981;">included</strong> when they carry this kind of clinical/security value, and <strong style="color:#ef4444;">excluded</strong> when they are purely administrative, financial, or otherwise unrelated to diagnosing or treating the patient.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-title included" id="included">
+    <h2>Included Datasets</h2>
+    <p>Health-related data that carries diagnostic or treatment value — and therefore security value.</p>
+  </section>
+
+  <section class="grid-section">
+    <div class="card include">
+      <div class="card-header"><h3>Allergies</h3><span class="tag include">Include</span></div>
+      <p>Simulates health-related information that may endanger the patient if disclosed to an unwanted entity — confidential information with clear security value.</p>
+    </div>
+
+    <div class="card include">
+      <div class="card-header"><h3>Care Plans</h3><span class="tag include">Include</span></div>
+      <p>Health-related information useful for health professionals to better understand the patient in order to make a correct diagnosis.</p>
+    </div>
+
+    <div class="card include">
+      <div class="card-header"><h3>Conditions</h3><span class="tag include">Include</span></div>
+      <p>Describes the health condition of the patient. Valuable health-related information.</p>
+    </div>
+
+    <div class="card include">
+      <div class="card-header"><h3>Devices</h3><span class="tag include">Include</span></div>
+      <p>Describes which devices are associated with the patient. The patient's life may depend on some of these devices, which constitutes a health-related risk.</p>
+    </div>
+
+    <div class="card include">
+      <div class="card-header"><h3>Imaging Studies</h3><span class="tag include">Include</span></div>
+      <p>Gives access to medical images for each patient describing their conditions — confidential, health-related information.</p>
+    </div>
+
+    <div class="card include">
+      <div class="card-header"><h3>Immunizations</h3><span class="tag include">Include</span></div>
+      <p>Contains immunization records which may be useful in diagnosing a patient.</p>
+      <div class="excluded-cols"><b>Column excluded:</b> Base cost</div>
+    </div>
+
+    <div class="card include">
+      <div class="card-header"><h3>Medications</h3><span class="tag include">Include</span></div>
+      <p>Contains information about medications prescribed to each patient. In the wrong hands, this could be abused to prescribe medications to other people, endangering the health of both parties.</p>
+      <div class="excluded-cols"><b>Columns excluded:</b> Encounter, Payer, Base_Cost, Payer_Coverage, Dispenses, TotalCost</div>
+    </div>
+
+    <div class="card include">
+      <div class="card-header"><h3>Observations</h3><span class="tag include">Include</span></div>
+      <p>Contains information relevant to diagnosing the patient's health condition.</p>
+    </div>
+
+    <div class="card include">
+      <div class="card-header"><h3>Patients</h3><span class="tag include">Include</span></div>
+      <p>Included regardless of administrative information, since it simulates the people with the health problems described elsewhere in this selection.</p>
+      <div class="excluded-cols"><b>Columns excluded:</b> Healthcare_Expenses, Healthcare_Coverage, Income (financial information, not relevant to this project)</div>
+    </div>
+
+    <div class="card include">
+      <div class="card-header"><h3>Procedures</h3><span class="tag include">Include</span></div>
+      <p>Helps the health professional treat the patient.</p>
+      <div class="excluded-cols"><b>Column excluded:</b> Base_cost</div>
+    </div>
+  </section>
+
+  <section class="section-title excluded" id="excluded">
+    <h2>Excluded Datasets</h2>
+    <p>Administrative, financial, or logistical data with no bearing on diagnosis or patient safety.</p>
+  </section>
+
+  <section class="grid-section">
+    <div class="card exclude">
+      <div class="card-header"><h3>Claims</h3><span class="tag exclude">Exclude</span></div>
+      <p>Not health-related information — relates instead to insurance and payments made at the hospital.</p>
+    </div>
+
+    <div class="card exclude">
+      <div class="card-header"><h3>Claims Transactions</h3><span class="tag exclude">Exclude</span></div>
+      <p>Not health-related information.</p>
+    </div>
+
+    <div class="card exclude" id="encounters">
+      <div class="card-header"><h3>Encounters</h3><span class="tag exclude">Exclude</span></div>
+      <p>Strongly depends on administrative and payment information and other datasets that are not relevant to this project, so this dataset's information is not relevant here either.</p>
+    </div>
+
+    <div class="card exclude">
+      <div class="card-header"><h3>Organizations</h3><span class="tag exclude">Exclude</span></div>
+      <p>Contains administrative information regarding the location and revenue of various organizations — irrelevant to this project.</p>
+    </div>
+
+    <div class="card exclude">
+      <div class="card-header"><h3>Payer Transactions</h3><span class="tag exclude">Exclude</span></div>
+      <p>Focuses on money transactions, which is not relevant to this project.</p>
+    </div>
+
+    <div class="card exclude">
+      <div class="card-header"><h3>Payers</h3><span class="tag exclude">Exclude</span></div>
+      <p>Contains administrative information about the payer, not relevant to this project.</p>
+    </div>
+
+    <div class="card exclude">
+      <div class="card-header"><h3>Providers</h3><span class="tag exclude">Exclude</span></div>
+      <p>Contains administrative and location information about the provider/clinician.</p>
+    </div>
+
+    <div class="card exclude">
+      <div class="card-header"><h3>Supplies</h3><span class="tag exclude">Exclude</span></div>
+      <p>Information about supplies used for each patient (e.g. dental floss, blood glucose test strips) does not help with diagnosis and does not put the patient's life at risk.</p>
+    </div>
+  </section>
+
+  <section class="workflow-section">
+    <div class="section-title" style="margin-top:0;">
+      <h2>Handling the Encounters Dependency</h2>
+      <p>Since Encounters is excluded, its dependency on other datasets is resolved manually.</p>
+    </div>
+    <div class="flow-container">
+      <div class="flow-box">
+        <h4>Encounters excluded</h4>
+        <p>The dataset itself is dropped as administrative/payment-driven.</p>
+      </div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-box">
+        <h4>encounter_id attribute</h4>
+        <p>Several included datasets carry an <code>encounter_id</code> foreign key referencing Encounters.</p>
+      </div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-box">
+        <h4>Manual removal</h4>
+        <p>This attribute is removed manually from the included datasets to preserve the logic of the database.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 HealthGuard Security Research Project. Synthetic patient data provided by Synthea™ generator.</p>
+  </footer>
+
+</body>
+</html>

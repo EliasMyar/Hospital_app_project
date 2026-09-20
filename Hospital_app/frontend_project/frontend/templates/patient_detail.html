@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Records Dashboard</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --warning-bg: #fffbeb;
+            --warning-border: #fef3c7;
+            --warning-text: #b45309;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 16px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            color: var(--text-main);
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            letter-spacing: -0.025em;
+        }
+
+        /* Modern Accordion / Collapsible Styling */
+        .wrapper {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .wrapper[open] {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+            border-color: #cbd5e1;
+        }
+
+        .header {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            list-style: none;
+            user-select: none;
+            background: var(--card-bg);
+            transition: background-color 0.15s ease;
+        }
+
+        .header:hover {
+            background-color: var(--primary-light);
+        }
+
+        /* Remove default detail marker */
+        .header::-webkit-details-marker,
+        .header::marker {
+            display: none;
+        }
+
+        .header-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .badge-count {
+            background-color: #e0e7ff;
+            color: #3730a3;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+        }
+
+        /* Animated Custom Indicator Toggle */
+        .toggle-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            transition: transform 0.25s ease, background-color 0.15s ease;
+        }
+
+        .header:hover .toggle-icon {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .wrapper[open] .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .content {
+            padding: 20px 24px 24px;
+            border-top: 1px solid var(--border-color);
+            background-color: #f8fafc;
+        }
+
+        /* Record Card Styling */
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+            padding: 20px;
+            transition: border-color 0.15s ease;
+        }
+
+        .card:last-child {
+            margin-bottom: 0;
+        }
+
+        .card:hover {
+            border-color: #cbd5e1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .timestamps {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .status-active {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-past {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-block {
+            background-color: #f8fafc;
+            border: 1px solid #f1f5f9;
+            padding: 10px 14px;
+            border-radius: 6px;
+        }
+
+        .label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-bottom: 2px;
+        }
+
+        .value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .description-block {
+            margin-bottom: 16px;
+            background-color: #f8fafc;
+            border: 1px solid #f1f5f9;
+            padding: 12px 14px;
+            border-radius: 6px;
+        }
+
+        /* Reactions Section */
+        .reactions-container {
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            border-radius: 6px;
+            padding: 14px;
+        }
+
+        .reactions-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--warning-text);
+            margin-bottom: 10px;
+        }
+
+        .reaction-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+            font-size: 0.875rem;
+            padding: 6px 0;
+            color: #78350f;
+            border-top: 1px dashed #fde68a;
+        }
+
+        .reaction-row:first-of-type {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-style: italic;
+            background: var(--card-bg);
+            border-radius: 8px;
+        }
+
+        .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      
+    }
+    .logo a,
+    .logo a:visited,
+    .logo a:hover,
+    .logo a:active,
+    .logo a:focus {
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .logo-badge {
+      background: var(--primary);
+      color: white;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .logout-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        font: inherit;
+        color: #b91c1c;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .logout-btn:hover {
+        color: #7f1d1d;
+    }
+
+    .logout-btn:focus-visible {
+        outline: 2px solid #b91c1c;
+        outline-offset: 2px;
+    }
+
+    .site-header {
+    display: flex;
+    justify-content: space-between;  /* pushes children to opposite ends */
+    align-items: center;
+    padding: 1rem 1.5rem;
+    }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+    <div class="logo">
+      HealthGuard <span class="logo-badge">Research Lab</span>
+    </div>
+    <!-- Log out -->
+    <form method="POST" action="{% url 'logout' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">Log out</button>
+    </form>
+  </header>
+    <div class="container">
+        
+        <h1 class="page-title">{{ patient.first }} {{ patient.last }}</h1>
+
+        <details class="wrapper">
+            <summary class="header">
+                <div class="header-title-group">
+                    <h2 class="header-title">Allergy Records</h2>
+                    <span class="badge-count">{{ allergies|length }}</span>
+                </div>
+                <div class="toggle-icon">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2.25 4.5L6 8.25L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </summary>
+
+            <main class="content">
+                {% for item in allergies %}
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="timestamps">
+                                📅 {{ item.start }} &mdash; {{ item.stop|default:"Present" }}
+                            </span>
+                            {% if item.stop %}
+                                <span class="status-badge status-past">Resolved</span>
+                            {% else %}
+                                <span class="status-badge status-active">Active</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-block">
+                                <span class="label">Code</span>
+                                <span class="value">{{ item.code }}</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">Type</span>
+                                <span class="value">{{ item.type }}</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">Category</span>
+                                <span class="value">{{ item.category }}</span>
+                            </div>
+                        </div>
+
+                        <div class="description-block">
+                            <span class="label">Description</span>
+                            <span class="value">{{ item.description }}</span>
+                        </div>
+
+                        {% if item.reaction1 or item.reaction2 %}
+                        <div class="reactions-container">
+                            <div class="reactions-title">Recorded Reactions</div>
+                            
+                            {% if item.reaction1 %}
+                            <div class="reaction-row">
+                                <span><strong>Reaction:</strong> {{ item.reaction1 }}</span>
+                                <span><strong>Desc:</strong> {{ item.description1 }}</span>
+                                <span><strong>Severity:</strong> {{ item.severity1 }}</span>
+                            </div>
+                            {% endif %}
+
+                            {% if item.reaction2 %}
+                            <div class="reaction-row">
+                                <span><strong>Reaction:</strong> {{ item.reaction2 }}</span>
+                                <span><strong>Desc:</strong> {{ item.description2 }}</span>
+                                <span><strong>Severity:</strong> {{ item.severity2 }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="empty-state">No allergy records found for this patient.</div>
+                {% endfor %}
+            </main>
+        </details>
+
+        <!-- Care Plans Section -->
+        <details class="wrapper" style="margin-top: 10px;">
+            <summary class="header">
+                <div class="header-title-group">
+                    <h2 class="header-title">Care Plans</h2>
+                    <span class="badge-count">{{ careplans|length }}</span>
+                </div>
+                <div class="toggle-icon">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2.25 4.5L6 8.25L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </summary>
+
+            <main class="content">
+                {% for plan in careplans %}
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="timestamps">
+                                📅 {{ plan.start }} &mdash; {{ plan.stop|default:"Present" }}
+                            </span>
+                            {% if plan.stop %}
+                                <span class="status-badge status-past">Completed</span>
+                            {% else %}
+                                <span class="status-badge status-active">Active</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-block">
+                                <span class="label">Code</span>
+                                <span class="value">{{ plan.code }}</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">Reason Code</span>
+                                <span class="value">{{ plan.reasoncode|default:"N/A" }}</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">Reason Description</span>
+                                <span class="value">{{ plan.reasondescription|default:"N/A" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="description-block">
+                            <span class="label">Plan Description</span>
+                            <span class="value">{{ plan.description }}</span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">No care plans found for this patient.</div>
+                {% endfor %}
+            </main>
+        </details>
+
+        <!-- Conditions Section -->
+        <details class="wrapper" style="margin-top: 10px;">
+            <summary class="header">
+                <div class="header-title-group">
+                    <h2 class="header-title">Conditions</h2>
+                    <span class="badge-count">{{ conditions|length }}</span>
+                </div>
+                <div class="toggle-icon">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2.25 4.5L6 8.25L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </summary>
+
+            <main class="content">
+                {% for condition in conditions %}
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="timestamps">
+                                📅 {{ condition.start }} &mdash; {{ condition.stop|default:"Present" }}
+                            </span>
+                            {% if condition.stop %}
+                                <span class="status-badge status-past">Resolved</span>
+                            {% else %}
+                                <span class="status-badge status-active">Active</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-block">
+                                <span class="label">Code</span>
+                                <span class="value">{{ condition.code }}</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">System</span>
+                                <span class="value">{{ condition.system|default:"N/A" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="description-block">
+                            <span class="label">Condition Description</span>
+                            <span class="value">{{ condition.description }}</span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">No medical conditions found for this patient.</div>
+                {% endfor %}
+            </main>
+        </details>
+
+        <!-- Devices Section -->
+    <details class="wrapper" style="margin-top: 10px;">
+        <summary class="header">
+            <div class="header-title-group">
+                <h2 class="header-title">Devices</h2>
+                <span class="badge-count">{{ devices|length }}</span>
+            </div>
+            <div class="toggle-icon">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.25 4.5L6 8.25L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </summary>
+
+        <main class="content">
+            {% for device in devices %}
+                <div class="card">
+                    <div class="card-header">
+                        <span class="timestamps">
+                            📅 {{ device.start }} &mdash; {{ device.stop|default:"Present" }}
+                        </span>
+                        {% if device.stop %}
+                            <span class="status-badge status-past">Inactive</span>
+                        {% else %}
+                            <span class="status-badge status-active">Active</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-block">
+                            <span class="label">Code</span>
+                            <span class="value">{{ device.code }}</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">UDI</span>
+                            <span class="value">{{ device.udi|default:"N/A" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="description-block">
+                        <span class="label">Device Description</span>
+                        <span class="value">{{ device.description }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">No medical devices found for this patient.</div>
+            {% endfor %}
+        </main>
+    </details>
+
+
+    <!-- Imaging Studies Section -->
+    <details class="wrapper" style="margin-top: 10px;">
+        <summary class="header">
+            <div class="header-title-group">
+                <h2 class="header-title">Imaging Studies</h2>
+                <span class="badge-count">{{ imaging_studies|length }}</span>
+            </div>
+            <div class="toggle-icon">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.25 4.5L6 8.25L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </summary>
+
+        <main class="content">
+            {% for study in imaging_studies %}
+                <div class="card">
+                    <div class="card-header">
+                        <span class="timestamps">
+                            📅 {{ study.date }}
+                        </span>
+                        <span class="status-badge status-active">
+                            {{ study.modality_description|default:study.modality_code|default:"Imaging" }}
+                        </span>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-block">
+                            <span class="label">Body Site</span>
+                            <span class="value">
+                                {{ study.bodysite_description|default:"N/A" }}
+                                {% if study.bodysite_code %}({{ study.bodysite_code }}){% endif %}
+                            </span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">Procedure Code</span>
+                            <span class="value">{{ study.procedure_code|default:"N/A" }}</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">SOP Description</span>
+                            <span class="value">
+                                {{ study.sop_description|default:"N/A" }}
+                                {% if study.sop_code %}({{ study.sop_code }}){% endif %}
+                            </span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">Series UID</span>
+                            <span class="value">{{ study.series_uid|default:"N/A" }}</span>
+                        </div>
+                    </div>
+
+                    {% if study.instance_uid %}
+                    <div class="description-block">
+                        <span class="label">Instance UID</span>
+                        <span class="value">{{ study.instance_uid }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <div class="empty-state">No imaging studies found for this patient.</div>
+            {% endfor %}
+        </main>
+    </details>
+
+
+    <!-- Immunizations Section -->
+    <details class="wrapper" style="margin-top: 10px;">
+        <summary class="header">
+            <div class="header-title-group">
+                <h2 class="header-title">Immunizations</h2>
+                <span class="badge-count">{{ immunizations|length }}</span>
+            </div>
+            <div class="toggle-icon">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.25 4.5L6 8.25L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </summary>
+
+        <main class="content">
+            {% for immunization in immunizations %}
+                <div class="card">
+                    <div class="card-header">
+                        <span class="timestamps">
+                            📅 {{ immunization.date }}
+                        </span>
+                        <span class="status-badge status-active">Administered</span>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-block">
+                            <span class="label">Code</span>
+                            <span class="value">{{ immunization.code|default:"N/A" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="description-block">
+                        <span class="label">Vaccine Description</span>
+                        <span class="value">{{ immunization.description }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">No immunizations found for this patient.</div>
+            {% endfor %}
+        </main>
+    </details>
+
+
+    <!-- Medications Section -->
+    <details class="wrapper" style="margin-top: 10px;">
+        <summary class="header">
+            <div class="header-title-group">
+                <h2 class="header-title">Medications</h2>
+                <span class="badge-count">{{ medications|length }}</span>
+            </div>
+            <div class="toggle-icon">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.25 4.5L6 8.25L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </summary>
+
+        <main class="content">
+            {% for medication in medications %}
+                <div class="card">
+                    <div class="card-header">
+                        <span class="timestamps">
+                            📅 {{ medication.start }} &mdash; {{ medication.stop|default:"Present" }}
+                        </span>
+                        {% if medication.stop %}
+                            <span class="status-badge status-past">Discontinued</span>
+                        {% else %}
+                            <span class="status-badge status-active">Active</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-block">
+                            <span class="label">Reason Code</span>
+                            <span class="value">{{ medication.reasoncode|default:"N/A" }}</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">Reason Description</span>
+                            <span class="value">{{ medication.reasondescription|default:"N/A" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="description-block">
+                        <span class="label">Medication Description</span>
+                        <span class="value">{{ medication.description }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">No medications found for this patient.</div>
+            {% endfor %}
+        </main>
+    </details>
+
+
+    <!-- Observations Section -->
+    <details class="wrapper" style="margin-top: 10px;">
+        <summary class="header">
+            <div class="header-title-group">
+                <h2 class="header-title">Observations</h2>
+                <span class="badge-count">{{ observations|length }}</span>
+            </div>
+            <div class="toggle-icon">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.25 4.5L6 8.25L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </summary>
+
+        <main class="content">
+            {% for observation in observations %}
+                <div class="card">
+                    <div class="card-header">
+                        <span class="timestamps">
+                            📅 {{ observation.date }}
+                        </span>
+                        <span class="status-badge status-active">
+                            {{ observation.category|default:"Observation" }}
+                        </span>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-block">
+                            <span class="label">Value</span>
+                            <span class="value">
+                                {% if observation.value %}
+                                    {{ observation.value }} {{ observation.units|default:"" }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">Code</span>
+                            <span class="value">{{ observation.code|default:"N/A" }}</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">Type</span>
+                            <span class="value">{{ observation.type|default:"N/A" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="description-block">
+                        <span class="label">Observation Description</span>
+                        <span class="value">{{ observation.description }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">No observations found for this patient.</div>
+            {% endfor %}
+        </main>
+    </details>
+
+
+    <!-- Procedures Section -->
+    <details class="wrapper" style="margin-top: 10px;">
+        <summary class="header">
+            <div class="header-title-group">
+                <h2 class="header-title">Procedures</h2>
+                <span class="badge-count">{{ procedures|length }}</span>
+            </div>
+            <div class="toggle-icon">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.25 4.5L6 8.25L9.75 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </summary>
+
+        <main class="content">
+            {% for procedure in procedures %}
+                <div class="card">
+                    <div class="card-header">
+                        <span class="timestamps">
+                            📅 {{ procedure.start }}{% if procedure.stop and procedure.stop != procedure.start %} &mdash; {{ procedure.stop }}{% endif %}
+                        </span>
+                        <span class="status-badge status-active">Completed</span>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-block">
+                            <span class="label">Code</span>
+                            <span class="value">{{ procedure.code|default:"N/A" }}</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">System</span>
+                            <span class="value">{{ procedure.system|default:"N/A" }}</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">Reason Code</span>
+                            <span class="value">{{ procedure.reasoncode|default:"N/A" }}</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="label">Reason Description</span>
+                            <span class="value">{{ procedure.reasondescription|default:"N/A" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="description-block">
+                        <span class="label">Procedure Description</span>
+                        <span class="value">{{ procedure.description }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">No procedures found for this patient.</div>
+            {% endfor %}
+        </main>
+    </details>
+
+
+
+
+    </div>
+
+</body>
+</html>

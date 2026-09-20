@@ -1,0 +1,11 @@
+## Rename this to '.env' to use it properly
+
+DB_NAME = database_name      
+DB_USER = database_user    
+DB_PASSWORD = database_password   
+DB_HOST = database_host
+DB_PORT = database_port
+
+SECRET_KEY_backend = secrete key for backend
+
+SECRET_KEY_frontend = secrete key for frontend

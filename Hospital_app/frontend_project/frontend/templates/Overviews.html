@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthGuard ML | Project Overview</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent-shield: #10b981;
+      --accent-attack: #ef4444;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 5%;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .logo a,
+    .logo a:visited,
+    .logo a:hover,
+    .logo a:active,
+    .logo a:focus {
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .logo-badge {
+      background: var(--primary);
+      color: white;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    nav {
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--text-main);
+    }
+
+    .hero {
+      padding: 6rem 5% 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      background: rgba(2, 132, 199, 0.15);
+      border: 1px solid rgba(2, 132, 199, 0.3);
+      color: #38bdf8;
+      border-radius: 50px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, #38bdf8 0%, #10b981 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 820px;
+      margin: 0 auto 1rem;
+      text-align: left;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .meta-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 50px;
+      padding: 0.5rem 1.1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .meta-pill b {
+      color: var(--text-main);
+    }
+
+    .section-title {
+      text-align: center;
+      max-width: 700px;
+      margin: 4rem auto 2.5rem;
+      padding: 0 5%;
+    }
+
+    .section-title h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title p {
+      color: var(--text-muted);
+    }
+
+    .grid-section {
+      max-width: 1200px;
+      margin: 0 auto 4rem;
+      padding: 0 5%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.75rem;
+      position: relative;
+    }
+
+    .card-icon {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 0.6rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      margin-bottom: 1.1rem;
+    }
+
+    .card-icon.std { background: rgba(2, 132, 199, 0.15); color: #38bdf8; }
+    .card-icon.priv { background: rgba(16, 185, 129, 0.15); color: var(--accent-shield); }
+    .card-icon.test { background: rgba(239, 68, 68, 0.15); color: var(--accent-attack); }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Objectives */
+    .objectives-list {
+      max-width: 900px;
+      margin: 0 auto 4rem;
+      padding: 0 5%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .objective-row {
+      display: flex;
+      gap: 1.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      align-items: flex-start;
+    }
+
+    .objective-num {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .objective-row p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .objective-row strong {
+      color: var(--text-main);
+    }
+
+    /* Architecture */
+    .architecture-section {
+      background: #090d16;
+      padding: 4rem 5%;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .arch-diagram {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .arch-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.1rem 1.4rem;
+      text-align: center;
+      width: 280px;
+      flex: 0 0 280px;
+    }
+
+    .arch-box.db {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .arch-box h4 {
+      color: #38bdf8;
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .arch-box span.tag-id {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--primary);
+      border-radius: 4px;
+      padding: 0.1rem 0.45rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .arch-box p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .arch-arrow-v {
+      font-size: 1.4rem;
+      color: var(--border-color);
+      margin: 0.4rem 0;
+    }
+
+    .arch-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: nowrap;
+    }
+
+    .arch-arrow-h {
+      font-size: 1.4rem;
+      color: var(--border-color);
+    }
+
+    /* Workplan timeline */
+    .timeline {
+      max-width: 900px;
+      margin: 0 auto 4rem;
+      padding: 0 5%;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: calc(5% + 17px);
+      top: 0.4rem;
+      bottom: 0.4rem;
+      width: 2px;
+      background: var(--border-color);
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .timeline-dot {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--primary);
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      z-index: 1;
+    }
+
+    .timeline-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.1rem 1.4rem;
+      flex: 1;
+    }
+
+    .timeline-content h4 {
+      font-size: 1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .timeline-content p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      padding: 3rem 5%;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    footer .footer-meta {
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <a href="/">HealthGuard</a> <span class="logo-badge">Research Lab</span>
+    </div>
+    <nav>
+      <a href="/overview/">Overview</a>
+      <a href="/dataSelection/">Synthetic Data</a>
+      <a href="/ml-defenses/">ML Defenses</a>
+      <a href="/adversarial-testing/">Adversarial Testing</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <span class="hero-tag">Master's Project · Biomedical Engineering</span>
+    <h1>Health+: <span>Secure Access to Health Data</span></h1>
+    <p>
+      Health-related applications are governed by a dense layer of security regulations and standards. Health+ is a framework to develop, test, and validate security in health applications — combining a compliant reference architecture with a Machine Learning layer that detects and prevents attacks in real time.
+    </p>
+    <p>
+      Despite existing regulations, guidelines, and benchmarks, a real question remains open for developers and system administrators: how can a health application be built and deployed in a way that is both secure and demonstrably compliant? Health+ sets out to answer that with a working framework rather than a checklist.
+    </p>
+    <div class="meta-strip">
+      <span class="meta-pill"><b>Programme:</b> Biomedical Engineering, Edição 2026/2027</span>
+      <span class="meta-pill"><b>Institution:</b> FCTUC, DEI</span>
+      <span class="meta-pill"><b>Supervisor:</b> Bruno Sousa</span>
+    </div>
+  </section>
+
+  <section class="section-title" id="standards">
+    <h2>Regulatory & Standards Landscape</h2>
+    <p>The framework is built around the standards that already govern health data security and privacy.</p>
+  </section>
+
+  <section class="grid-section">
+    <div class="card">
+      <div class="card-icon std">ISO</div>
+      <h3>ISO 27799</h3>
+      <p>Provides guidance on implementing information security controls specifically for health information, forming the baseline security posture for the framework.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon priv">GDPR / HIPAA</div>
+      <h3>Privacy Regulations</h3>
+      <p>GDPR (Europe) and HIPAA (US) introduce the privacy obligations that any application handling patient data needs to support, from consent to breach notification.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon std">FHIR</div>
+      <h3>HL7 FHIR</h3>
+      <p>Governs how patient-specific data is exchanged between services or entities — protected in transit, authenticated, and audited.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon test">CIS</div>
+      <h3>CIS Critical Security Controls v8.1</h3>
+      <p>Assesses the robustness of the underlying IT systems protecting medical data, spanning categories from data protection through penetration testing.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon test">ASVS</div>
+      <h3>OWASP ASVS</h3>
+      <p>Used to perform exhaustive, structured testing of the web application's security controls where medical data is involved.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon priv">HITRUST</div>
+      <h3>HITRUST</h3>
+      <p>Reviewed alongside the above as part of the state-of-the-art on health information security frameworks, informing the overall control baseline.</p>
+    </div>
+  </section>
+
+  <section class="section-title">
+    <h2>Objectives</h2>
+    <p>The framework's four goals, from threat identification to evaluation.</p>
+  </section>
+
+  <div class="objectives-list">
+    <div class="objective-row">
+      <div class="objective-num">1</div>
+      <p><strong>Identify threats</strong> that can occur in health applications, through threat modelling — denial of service, exfiltration of data, unauthorized access to data, unauthorized sharing of data, among others.</p>
+    </div>
+    <div class="objective-row">
+      <div class="objective-num">2</div>
+      <p><strong>Develop the application architecture</strong> to enable full CRUD (Create, Read, Update, Delete) of medical data, including a database, frontend, and backend for controlled access.</p>
+    </div>
+    <div class="objective-row">
+      <div class="objective-num">3</div>
+      <p><strong>Build a detection & prevention mechanism</strong> for the threats identified in objective 1, using Machine Learning algorithms such as Support Vector Machine (SVM) or decision trees.</p>
+    </div>
+    <div class="objective-row">
+      <div class="objective-num">4</div>
+      <p><strong>Evaluate the proposed solution</strong>, measuring both detection performance against the identified threats and the overall system's behaviour.</p>
+    </div>
+  </div>
+
+  <section class="architecture-section" id="architecture">
+    <div class="section-title" style="margin-top:0;">
+      <h2>System Architecture</h2>
+      <p>Three components, decomposed for controlled, auditable access to health data.</p>
+    </div>
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div class="arch-box">
+          <span class="tag-id">#C3</span>
+          <h4>Frontend</h4>
+          <p>Python frontend (e.g. Flask or similar) providing the user interface.</p>
+        </div>
+        <div class="arch-arrow-h">&#8596;</div>
+        <div class="arch-box">
+          <span class="tag-id">#C2</span>
+          <h4>Backend</h4>
+          <p>Python backend exposing APIs for controlled medical data management.</p>
+        </div>
+      </div>
+      <div class="arch-arrow-v">&#8597;</div>
+      <div class="arch-box db">
+        <span class="tag-id">#C1</span>
+        <h4>PostgreSQL — Health Database</h4>
+        <p>Secure storage for all patient data, accessed exclusively through the backend.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-title">
+    <h2>Work Plan</h2>
+    <p>Ten tasks, from state of the art to the final scientific report.</p>
+  </section>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot">T1</div>
+      <div class="timeline-content">
+        <h4>State of the Art</h4>
+        <p>Review standards for health information security (ISO 27799, GDPR, HIPAA, HITRUST) and security testing of applications (OWASP, CIS Controls).</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">T2</div>
+      <div class="timeline-content">
+        <h4>Threat Modelling (STRIDE)</h4>
+        <p>Identify threat models for accessing health data using the STRIDE methodology — Denial of Service, Man in the Middle, Advanced Persistent Threats, among others.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">T3</div>
+      <div class="timeline-content">
+        <h4>System Architecture Design</h4>
+        <p>Design the overall architecture across the three components, choosing technical solutions for frontend, backend APIs, and a secure database.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">T4</div>
+      <div class="timeline-content">
+        <h4>Database Implementation</h4>
+        <p>Identify data sources to populate the database (Synthea is a strong candidate) and implement the security controls from T1 — e.g. encryption of records, audit of database operations.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">T5</div>
+      <div class="timeline-content">
+        <h4>Backend Implementation</h4>
+        <p>Implement the backend server with APIs specified through the OpenAPI standard, supporting authentication and other selected controls from the security regulations.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">T6</div>
+      <div class="timeline-content">
+        <h4>Frontend Implementation</h4>
+        <p>Design the web user interfaces using libraries such as Python Flask.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">T7</div>
+      <div class="timeline-content">
+        <h4>Threat Detection Model Design</h4>
+        <p>Design the model for threat detection and prevention, identifying metrics to collect — number of requests, type of access requested, type of data requested.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">T8</div>
+      <div class="timeline-content">
+        <h4>Model Training</h4>
+        <p>Train the model designed in T7 using data collected from the attacks corresponding to the threats identified in T2.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">T9</div>
+      <div class="timeline-content">
+        <h4>Evaluation</h4>
+        <p>Evaluate the model's ability to detect the attacks, and the performance of the overall developed solution.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot">T10</div>
+      <div class="timeline-content">
+        <h4>Scientific Report</h4>
+        <p>Write up the scientific report documenting the framework, implementation, and evaluation results.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 HealthGuard Security Research Project. Synthetic patient data provided by Synthea™ generator.</p>
+    <p class="footer-meta">Master's Project Proposal, Biomedical Engineering (2026/2027) — FCTUC, DEI. Supervisor: Bruno Sousa (bmsousa@dei.uc.pt).</p>
+  </footer>
+
+</body>
+</html>
