@@ -8,6 +8,9 @@
 from django.db import models
 from django.contrib.auth.models import User
 import secrets
+from datetime import timedelta 
+from django.utils import timezone
+from django.conf import settings 
 
 def generate_token_key():
     return secrets.token_hex(20)
@@ -16,6 +19,10 @@ class AuthToken(models.Model):
     key = models.CharField(max_length=40, unique=True, default=generate_token_key)
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     created = models.DateTimeField(auto_now_add=True)
+
+    def is_expired(self): 
+        lifetime = timedelta(seconds=settings.AUTH_TOKEN_LIFETIME_SECONDS) 
+        return timezone.now() > self.created + lifetime  # returns True if the token is expired, False otherwise
 
 class Patients(models.Model):
     id = models.TextField(blank=True, null=False, primary_key=True)

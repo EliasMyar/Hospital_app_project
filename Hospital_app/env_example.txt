@@ -1,4 +1,4 @@
-## This is an .env example with the name of the variables used. The value is not real.
+## This is an .env example with the name of the variables used. The value are not real.
 
 DB_NAME = database_name      
 DB_USER = database_user    

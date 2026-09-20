@@ -28,7 +28,9 @@ def api_login(request):
     if not result.success:
         return JsonResponse({'error': result.error}, status=401)
 
-    token, _ = AuthToken.objects.get_or_create(user=result.user)
+    AuthToken.objects.filter(user=result.user).delete() # delete existing token - may be expired
+
+    token = AuthToken.objects.create(user=result.user)  # create fresh token for the user
 
     return JsonResponse({
         'token': token.key,
@@ -60,7 +62,7 @@ def api_signup(request):
     if not result.success:
         return JsonResponse({'error': result.error}, status=400)
 
-    token, _ = AuthToken.objects.get_or_create(user=result.user)
+    token = AuthToken.objects.create(user=result.user)
 
     return JsonResponse({
         'token': token.key,

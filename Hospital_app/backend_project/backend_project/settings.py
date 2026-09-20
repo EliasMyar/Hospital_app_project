@@ -132,3 +132,5 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+AUTH_TOKEN_LIFETIME_SECONDS = 60 * 60 * 2  # 2 hours

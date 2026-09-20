@@ -1,16 +1,22 @@
 # backend/auth.py
-from django.http import JsonResponse
+# from curses import wrapper
+# import token
+
+from django.http import JsonResponse, request
 from .models import AuthToken
 
-def token_required(view_func):
-    def wrapper(request, *args, **kwargs):
-        auth_header = request.headers.get('Authorization', '')
-        if not auth_header.startswith('Token '):
-            return JsonResponse({'error': 'Missing token'}, status=401)
-        try:
-            token = AuthToken.objects.select_related('user').get(key=auth_header.split(' ', 1)[1])
-        except AuthToken.DoesNotExist:
-            return JsonResponse({'error': 'Invalid token'}, status=401)
-        request.auth_user = token.user
-        return view_func(request, *args, **kwargs)
+def token_required(view_func): 
+    def wrapper(request, *args, **kwargs): 
+        auth_header = request.headers.get('Authorization', '') 
+        if not auth_header.startswith('Token '): 
+            return JsonResponse({'error': 'Missing token'}, status=401) 
+        try: 
+            token = AuthToken.objects.select_related('user').get( key=auth_header.split(' ', 1)[1] ) 
+        except AuthToken.DoesNotExist: 
+            return JsonResponse({'error': 'Invalid token'}, status=401) 
+        if token.is_expired(): 
+            token.delete() 
+            return JsonResponse({'error': 'Token expired'}, status=401) 
+        request.auth_user = token.user 
+        return view_func(request, *args, **kwargs) 
     return wrapper
