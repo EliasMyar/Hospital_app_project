@@ -6,3 +6,4 @@ __pycache__/
 .env
 .certs/
 db.sqlite3
+*.ps1
