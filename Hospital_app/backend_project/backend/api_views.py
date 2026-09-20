@@ -4,9 +4,10 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from .auth import token_required
+from django.shortcuts import get_object_or_404
 
 from .services import perform_login, perform_sign_up
-from .models import AuthToken, UserProfile, Patients
+from .models import AuthToken, Procedures, UserProfile, Patients, Allergies, Careplans, Conditions, Devices, ImagingStudies, Immunizations, Medications, Observations
 
 
 @csrf_exempt
@@ -81,4 +82,34 @@ def api_logout(request):
 def api_patients(request):
     patients = list(Patients.objects.all().values())
     return JsonResponse(patients, safe=False)
-    
+
+@token_required
+def api_patient_detail(request, patient_id):
+    # Fetch the specific patient
+    patient = get_object_or_404(Patients, id=patient_id)
+
+    allergies = Allergies.objects.filter(patient=patient) 
+    careplans = Careplans.objects.filter(patient=patient)
+    conditions = Conditions.objects.filter(patient=patient)
+    devices = Devices.objects.filter(patient=patient)
+    imaging_studies = ImagingStudies.objects.filter(patient=patient)
+    immunizations = Immunizations.objects.filter(patient=patient)
+    medications = Medications.objects.filter(patient=patient)
+    observations = Observations.objects.filter(patient=patient)
+    procedures = Procedures.objects.filter(patient=patient)
+
+    return JsonResponse({
+            'patient_first': patient.first,
+            'patient_last': patient.last,
+            'patient_id': patient.id,
+            'allergies': list(allergies.values()),
+            'careplans': list(careplans.values()),
+            'conditions': list(conditions.values()),
+            'devices': list(devices.values()),
+            'imaging_studies': list(imaging_studies.values()),
+            'immunizations': list(immunizations.values()),
+            'medications': list(medications.values()),
+            'observations': list(observations.values()),
+            'procedures': list(procedures.values()),
+ 
+    })

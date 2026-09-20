@@ -139,7 +139,7 @@ def patient_data(request):
             timeout=5,
         )
     except requests.exceptions.RequestException:
-        return render(request, 'patients.html', {'error': 'Unable to reach the server.'})
+        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
 
     if resp.status_code == 401:
         request.session.flush()  # token was invalid/expired — force a real re-login
@@ -147,5 +147,33 @@ def patient_data(request):
 
     return render(request, 'patients.html', {'items': resp.json()})
 
+@token_login_required
 def patient_detail(request, patient_id):
-    return render(request, 'patient_detail.html')
+    token = request.session.get('auth_token')
+
+    try:
+        resp = requests.get(
+            f'{settings.BACKEND_URL}/api/patients/{patient_id}/',
+            headers={'Authorization': f'Token {token}'},
+            timeout=5,
+        )
+    except requests.exceptions.RequestException:
+            return render(request, 'login.html', {'error': 'Unable to reach the server.'})
+        
+    if resp.status_code == 401:
+        request.session.flush()  # token was invalid/expired — force a real re-login
+        return redirect('login')
+
+    return render(request, 'patient_detail.html', {'patient_first': resp.json().get('patient_first', ''),
+                                                    'patient_last': resp.json().get('patient_last', ''),
+                                                    'allergies': resp.json().get('allergies', []),
+                                                    'careplans': resp.json().get('careplans', []),
+                                                    'conditions': resp.json().get('conditions', []),
+                                                    'devices': resp.json().get('devices', []),
+                                                    'imaging_studies': resp.json().get('imaging_studies', []),
+                                                    'immunizations': resp.json().get('immunizations', []), 
+                                                    'medications': resp.json().get('medications', []), 
+                                                    'observations': resp.json().get('observations', []), 
+                                                    'procedures': resp.json().get('procedures', [])
+                                                    }
+                        )
