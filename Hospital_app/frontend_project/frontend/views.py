@@ -80,54 +80,6 @@ def logout_view(request):
     request.session.flush()
     return redirect('login')
 
-def signup_view(request):
-    error = None
-    if request.method == 'POST':
-        username = request.POST.get('username')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        hospital_role = request.POST.get('hospital_role')
-        if hospital_role == 'Doctor':
-            hospital_role = DOCTOR
-        elif hospital_role == 'Nurse':
-            hospital_role = NURSE
-        elif hospital_role == 'Patient':
-            hospital_role = PATIENT
-        else: 
-            error = 'Invalid hospital role'
-            return render(request, 'signup.html', {'error': error})
-        try:
-            resp = requests.post(
-                f'{settings.BACKEND_URL}/api/signup/',
-                json={
-                    'username': username,
-                    'email': email,
-                    'password': password,
-                    'hospital_role': hospital_role
-                },
-                timeout=5,
-            )
-        except requests.exceptions.RequestException:
-            return render(request, 'signup.html', {'error': 'Unable to reach the server. Please try again.'})
-
-        if resp.status_code == 200:
-            data = resp.json()
-            request.session['auth_token'] = data['token']
-            request.session['hospital_role'] = data['hospital_role']
-
-            role = data['hospital_role']
-            if role == DOCTOR:
-                return redirect('patients')
-            elif role == NURSE:
-                return redirect('patient_search_page')
-            elif role == PATIENT:
-                return redirect('patient_detail')
-            return redirect('home')
-
-        error = resp.json().get('error', 'Signup failed')
-
-    return render(request, 'signup.html', {'error': error})
-
 @token_login_required
 def patient_data(request):
     token = request.session.get('auth_token')

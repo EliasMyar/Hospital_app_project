@@ -40,38 +40,6 @@ def api_login(request):
     })
 
 @csrf_exempt
-@require_POST
-def api_signup(request):
-    try:
-        data = json.loads(request.body)
-    except json.JSONDecodeError:
-        return JsonResponse({'error': 'Invalid JSON'}, status=400)
-
-    username = data.get('username')
-    email = data.get('email')
-    password = data.get('password')
-    hospital_role = data.get('hospital_role')
-
-    if not all([username, email, password, hospital_role]):
-        return JsonResponse({'error': 'All fields are required'}, status=400)
-
-    if hospital_role not in (UserProfile.DOCTOR, UserProfile.NURSE, UserProfile.PATIENT):
-        return JsonResponse({'error': 'Invalid hospital role'}, status=400)
-    
-    result = perform_sign_up(request, username, email, password, hospital_role)
-
-    if not result.success:
-        return JsonResponse({'error': result.error}, status=400)
-
-    token = AuthToken.objects.create(user=result.user)
-
-    return JsonResponse({
-        'token': token.key,
-        'user_id': result.user.id,
-        'hospital_role': result.hospital_role,
-    }) 
-
-@csrf_exempt
 @token_required
 @require_POST
 def api_logout(request):
