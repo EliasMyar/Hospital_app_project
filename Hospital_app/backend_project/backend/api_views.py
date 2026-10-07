@@ -3,10 +3,11 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
-from .auth import token_required
+from .auth import token_required, role_required
 from django.shortcuts import get_object_or_404
+from django.db.models import Q
 
-from .services import perform_login, perform_sign_up
+from .services import perform_login
 from .models import AuthToken, Procedures, UserProfile, Patients, Allergies, Careplans, Conditions, Devices, ImagingStudies, Immunizations, Medications, Observations
 
 
@@ -47,11 +48,13 @@ def api_logout(request):
     return JsonResponse({'success': True})
 
 @token_required
+@role_required(UserProfile.DOCTOR)
 def api_patients(request):
     patients = list(Patients.objects.all().values())
     return JsonResponse(patients, safe=False)
 
 @token_required
+@role_required(UserProfile.DOCTOR)
 def api_patient_detail(request, patient_id):
     # Fetch the specific patient
     patient = get_object_or_404(Patients, id=patient_id)
@@ -81,3 +84,20 @@ def api_patient_detail(request, patient_id):
             'procedures': list(procedures.values()),
  
     })
+
+@token_required
+@role_required(UserProfile.NURSE)
+def api_patient_search(request):
+    q = request.GET.get('q', '').strip()
+    if len(q) < 2:
+        return JsonResponse({'results': []})
+
+    patients = Patients.objects.filter(
+        Q(first__icontains=q) | Q(last__icontains=q)
+    ).values('id', 'first', 'last', 'birthdate')[:10]
+
+    results = [
+        {'id': p['id'], 'name': f"{p['first']} {p['last']}", 'birthdate': p['birthdate']}
+        for p in patients
+    ]
+    return JsonResponse({'results': results})

@@ -31,28 +31,10 @@ def perform_login(request, email, password):
     if user is None:
         return LoginResult(error='Invalid credentials')
 
-    profile = UserProfile.objects.filter(user=user).first()
+    profile = UserProfile.objects.filter(user=user).first()  # the first obfect of a query is selected
     hospital_role = profile.hospital_role if profile else None
 
     
-    login(request, user)
-
-    return LoginResult(user=user, hospital_role=hospital_role)
-
-
-def perform_sign_up(request, username, email, password, hospital_role):
-    """
-    Creates a new user and logs them in.
-    Returns a LoginResult - contains user, hospital_role, or an error string.
-    """
-    if User.objects.filter(email=email).exists():
-        return LoginResult(error='Email already exists')
-    if User.objects.filter(username=username).exists():
-        return LoginResult(error='Username already exists')
-
-    user = User.objects.create_user(username=username, email=email, password=password)
-    UserProfile.objects.create(user=user, hospital_role=hospital_role)
-
     login(request, user)
 
     return LoginResult(user=user, hospital_role=hospital_role)

@@ -3,6 +3,7 @@ import requests
 from django.conf import settings
 from django.views.decorators.http import require_POST
 from .decorators import token_login_required
+from django.http import JsonResponse, request
 
 # frontend has no models.py / DB access, so the role codes are just plain
 # constants here — they mirror backend's UserProfile.DOCTOR/NURSE/PATIENT
@@ -53,7 +54,7 @@ def login_view(request):
             if role == DOCTOR:
                 return redirect('patients')
             elif role == NURSE:
-                return redirect('patient_search_page')
+                return redirect('patient_search')
             elif role == PATIENT:
                 return redirect('patient_detail')
             return redirect('home')
@@ -129,3 +130,37 @@ def patient_detail(request, patient_id):
                                                     'procedures': resp.json().get('procedures', [])
                                                     }
                         )
+@token_login_required
+def patient_search(request):
+    query = request.GET.get('q', '').strip()
+    results = []
+    error = None
+
+    if query:
+            token = request.session.get('auth_token')
+            try:
+                resp = requests.get(
+                    f'{settings.BACKEND_URL}/api/patients-search/',
+                    params={'q': query},
+                    headers={'Authorization': f'Token {token}'},
+                    timeout=5,
+                )
+                if resp.status_code == 200:
+                    results = resp.json().get('results', [])
+                elif resp.status_code == 401:
+                    request.session.flush()
+                    return redirect('login')
+                elif resp.status_code == 403:
+                    error = 'You do not have permission to search patients.'
+            except requests.exceptions.RequestException:
+                error = 'Unable to reach the server. Please try again.'
+
+    return render(request, 'patient-search.html', {
+            'query': query,
+            'results': results,
+            'error': error,
+        })
+
+@token_login_required
+def patient_header(request):
+    return render(request, 'patient-header.html')

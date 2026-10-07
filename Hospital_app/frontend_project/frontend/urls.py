@@ -28,5 +28,6 @@ urlpatterns = [
         path('patients/', views.patient_data, name='patients'), # Browsing to http://127.0.0.1:8000/patients/ runs 'patients'
         path('logout/', views.logout_view, name='logout'), # Browsing to http://127.0.0.1:8000/logout/ runs 'logout'
         path('patient/<str:patient_id>/', views.patient_detail, name='patient_detail'), # Browsing to http://127.0.0.1:8000/patient-detail/ runs 'patient_detail'
-
+        path('patient_search/', views.patient_search, name='patient_search'),
+        path('patient_header/<str:patient_id>/', views.patient_header, name='patient_header'), # Browsing to http://
 ]

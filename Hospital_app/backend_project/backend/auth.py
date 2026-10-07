@@ -20,3 +20,14 @@ def token_required(view_func):
         request.auth_user = token.user 
         return view_func(request, *args, **kwargs) 
     return wrapper
+
+
+def role_required(*allowed_roles):
+    def decorator(view_func):
+        @token_required
+        def wrapper(request, *args, **kwargs):
+            if request.auth_user.userprofile.hospital_role not in allowed_roles:
+                return JsonResponse({'error': 'Forbidden'}, status=403)
+            return view_func(request, *args, **kwargs)
+        return wrapper
+    return decorator
