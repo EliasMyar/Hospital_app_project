@@ -1,9 +1,11 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Patient Overview</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
     <style>
         :root {
             --primary: #2563eb;
@@ -28,33 +30,7 @@
         .container {
             max-width: 850px;
             margin: 0 auto;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 24px;
-        }
-        .logo a,
-        .logo a:visited,
-        .logo a:hover,
-        .logo a:active,
-        .logo a:focus {
-            color: var(--text-main);
-            text-decoration: none;
-        }
-
-        .logo-badge {
-            background: var(--primary);
-            color: white;
-            padding: 0.2rem 0.6rem;
-            border-radius: 6px;
-            font-size: 0.8rem;
-        }
+        }        
 
         /* Patient header card */
         .patient-card {
@@ -115,32 +91,7 @@
             border-color: var(--primary);
         }
         
-        .logout-btn {
-        background: none;
-        border: none;
-        padding: 0;
-        margin: 0;
-        font: inherit;
-        color: #b91c1c;
-        text-decoration: underline;
-        cursor: pointer;
-        }
-
-        .logout-btn:hover {
-            color: #7f1d1d;
-        }
-
-        .logout-btn:focus-visible {
-            outline: 2px solid #b91c1c;
-            outline-offset: 2px;
-        }
-
-        .site-header {
-        display: flex;
-        justify-content: space-between;  /* pushes children to opposite ends */
-        align-items: center;
-        padding: 1rem 1.5rem;
-        }
+        
     </style>
 </head>
 <body>
@@ -151,24 +102,25 @@
     <!-- Log out -->
     <form method="POST" action="{% url 'logout' %}" style="display: inline;">
         {% csrf_token %}
-        <button type="submit" class="logout-btn">Log out</button>
+        <button type="submit" class="logout-btn-light">Log out</button>
     </form>
   </header>
-<div class="container">
+  <form method="GET" action="{% url 'patient_header' patient_id%}">
+    <div class="container">
 
-    <div class="patient-card">
-        <h1 class="page-title">{{ patient.first }} {{ patient.last }}</h1>
+        <div class="patient-card">
+            <h1 class="page-title">{{ patient_first }} {{ patient_last }}</h1>
 
-        <div class="actions">
-            <button type="button" class="btn btn-secondary" onclick="window.location.href='{% url 'patient_list' patient.id%}'">
-                View list
-            </button>
-            <button type="button" class="btn btn-primary" onclick="window.location.href='{% url 'patient_list' patient.id %}'">
-                Add observation
-            </button>
+            <div class="actions">
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='{% url 'patient_list' patient_id %}'">
+                    View list
+                </button>
+                <button type="button" class="btn btn-primary" onclick="window.location.href='{% url 'patient_list' patient_id %}'">
+                    Add observation
+                </button>
+            </div>
         </div>
     </div>
-</div>
 
 </body>
 </html>

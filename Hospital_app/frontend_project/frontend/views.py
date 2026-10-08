@@ -140,7 +140,7 @@ def patient_search(request):
             token = request.session.get('auth_token')
             try:
                 resp = requests.get(
-                    f'{settings.BACKEND_URL}/api/patients-search/',
+                    f'{settings.BACKEND_URL}/api/patients_search/',
                     params={'q': query},
                     headers={'Authorization': f'Token {token}'},
                     timeout=5,
@@ -155,12 +155,60 @@ def patient_search(request):
             except requests.exceptions.RequestException:
                 error = 'Unable to reach the server. Please try again.'
 
-    return render(request, 'patient-search.html', {
+    return render(request, 'patient_search.html', {
             'query': query,
             'results': results,
             'error': error,
         })
 
 @token_login_required
-def patient_header(request):
-    return render(request, 'patient-header.html')
+def patient_header(request, patient_id):
+    token = request.session.get('auth_token')    
+    try:
+        resp = requests.get(
+            f'{settings.BACKEND_URL}/api/patients_header/{patient_id}/',
+            headers={'Authorization': f'Token {token}'},
+            timeout=5,
+        )
+    except requests.exceptions.RequestException:
+                return render(request, 'login.html', {'error': 'Unable to reach the server.'})
+
+    if resp.status_code == 401:
+        request.session.flush()  # token was invalid/expired — force a real re-login
+        return redirect('login')
+    
+            
+    return render(request, 'patient_header.html', {'patient_first': resp.json().get('first', ''),
+                                                    'patient_last': resp.json().get('last', ''),
+                                                    'patient_id': resp.json().get('patient_id', '')})
+@token_login_required
+def patient_list(request, patient_id):
+    token = request.session.get('auth_token')
+    
+    try:
+        resp = requests.get(
+            f'{settings.BACKEND_URL}/api/patients_list/{patient_id}/',
+            headers={'Authorization': f'Token {token}'},
+            timeout=5,
+        )
+    except requests.exceptions.RequestException:
+        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
+
+    if resp.status_code == 401:
+        request.session.flush()
+        return redirect('login')
+
+    return render(request, 'patient_list.html', {'patient_id': patient_id,
+                                                'patient_first': resp.json().get('patient_first', ''),
+                                                'patient_last': resp.json().get('patient_last', ''),
+                                                'patient_id': resp.json().get('patient_id', ''),
+                                                'allergies': resp.json().get('allergies', [ 'start', 'stop']),
+                                                'careplans': resp.json().get('careplans', ['start', 'stop']),
+                                                'conditions': resp.json().get('conditions', ['start', 'stop']),
+                                                'devices': resp.json().get('devices', ['start', 'stop']),
+                                                'imaging_studies': resp.json().get('imaging_studies', ['date']),
+                                                'immunizations': resp.json().get('immunizations', ['date']), 
+                                                'medications': resp.json().get('medications', ['start', 'stop']), 
+                                                'observations': resp.json().get('observations', ['date']), 
+                                                'procedures': resp.json().get('procedures', ['start', 'stop'])
+                                                })

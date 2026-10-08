@@ -101,3 +101,45 @@ def api_patient_search(request):
         for p in patients
     ]
     return JsonResponse({'results': results})
+
+@token_required
+@role_required(UserProfile.NURSE)
+def api_patient_header(request, patient_id):
+    patient = get_object_or_404(Patients, id=patient_id)
+    return JsonResponse({
+        'patient_id': patient.id,
+        'first': patient.first,
+        'last': patient.last,
+    })
+
+@token_required
+@role_required(UserProfile.NURSE)
+def api_patient_list(request,patient_id):
+    # Fetch the specific patient
+    patient = get_object_or_404(Patients, id=patient_id)
+
+    allergies = Allergies.objects.filter(patient=patient) 
+    careplans = Careplans.objects.filter(patient=patient)
+    conditions = Conditions.objects.filter(patient=patient)
+    devices = Devices.objects.filter(patient=patient)
+    imaging_studies = ImagingStudies.objects.filter(patient=patient)
+    immunizations = Immunizations.objects.filter(patient=patient)
+    medications = Medications.objects.filter(patient=patient)
+    observations = Observations.objects.filter(patient=patient)
+    procedures = Procedures.objects.filter(patient=patient)
+
+    return JsonResponse({
+            'patient_first': patient.first,
+            'patient_last': patient.last,
+            'patient_id': patient.id,
+            'allergies': list(allergies.values('start', 'stop')),
+            'careplans': list(careplans.values('start', 'stop')),
+            'conditions': list(conditions.values('start', 'stop')),
+            'devices': list(devices.values('start', 'stop')),
+            'imaging_studies': list(imaging_studies.values('date')),
+            'immunizations': list(immunizations.values('date')),
+            'medications': list(medications.values('start', 'stop')),
+            'observations': list(observations.values('date')),
+            'procedures': list(procedures.values('start', 'stop')),
+            # only sending the fields that are needed for the frontend to display, not all fields from the database  
+    })

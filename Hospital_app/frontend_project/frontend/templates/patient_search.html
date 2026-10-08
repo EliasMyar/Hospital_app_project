@@ -1,9 +1,11 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Patient Search</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
   <style>
     :root {
       --bg-color: #0f172a;
@@ -38,31 +40,6 @@
       gap: 1.5rem;
     }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .logo a,
-    .logo a:visited,
-    .logo a:hover,
-    .logo a:active,
-    .logo a:focus {
-      color: var(--text-main);
-      text-decoration: none;
-    }
-
-    .logo-badge {
-      background: var(--primary);
-      color: white;
-      padding: 0.2rem 0.6rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-    }
-
     h1 {
       font-size: 1.4rem;
       font-weight: 700;
@@ -70,7 +47,6 @@
 
     /* Search area */
     .search-wrapper {
-      position: relative;
       max-width: 480px;
     }
 
@@ -79,7 +55,7 @@
       background: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 0.85rem 1rem 0.85rem 2.75rem;
+      padding: 0.85rem 1rem;
       color: var(--text-main);
       font-size: 0.95rem;
       outline: none;
@@ -92,36 +68,6 @@
 
     .search-input:focus {
       border-color: var(--primary);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 0.9rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 18px;
-      height: 18px;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .suggestions {
-      position: absolute;
-      top: calc(100% + 0.5rem);
-      left: 0;
-      right: 0;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      overflow: hidden;
-      z-index: 10;
-      display: none;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-
-    .suggestions.open {
-      display: block;
     }
 
     .suggestion-item {
@@ -138,8 +84,7 @@
       border-bottom: none;
     }
 
-    .suggestion-item:hover,
-    .suggestion-item.active {
+    .suggestion-item:hover{
       background: rgba(2, 132, 199, 0.15);
     }
 
@@ -155,12 +100,6 @@
       white-space: nowrap;
     }
 
-    .suggestion-empty {
-      padding: 0.85rem 1rem;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
     .empty-state {
       text-align: center;
       padding: 3rem;
@@ -168,33 +107,6 @@
       background: var(--card-bg);
       border-radius: 12px;
       border: 1px solid var(--border-color);
-    }
-
-    .logout-btn {
-        background: none;
-        border: none;
-        padding: 0;
-        margin: 0;
-        font: inherit;
-        color: #b91c1c;
-        text-decoration: underline;
-        cursor: pointer;
-    }
-
-    .logout-btn:hover {
-        color: #7f1d1d;
-    }
-
-    .logout-btn:focus-visible {
-        outline: 2px solid #b91c1c;
-        outline-offset: 2px;
-    }
-
-    .site-header {
-    display: flex;
-    justify-content: space-between;  /* pushes children to opposite ends */
-    align-items: center;
-    padding: 1rem 1.5rem;
     }
 
     .results-list {
@@ -221,7 +133,7 @@
       <!-- Log out -->
       <form method="POST" action="{% url 'logout' %}" style="display: inline;">
           {% csrf_token %}
-          <button type="submit" class="logout-btn">Log out</button>
+          <button type="submit" class="logout-btn-dark">Log out</button>
       </form>
     </header>
 
@@ -236,7 +148,7 @@
         value="{{ query }}"
         autocomplete="off"
       >
-      <button type="submit">Search</button>
+      <button type="submit" class="search-btn">Search</button>
     </form>
 
     {% if error %}
