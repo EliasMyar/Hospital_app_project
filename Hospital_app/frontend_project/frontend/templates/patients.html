@@ -216,6 +216,8 @@
     text-decoration: underline;
     }
 
+    
+
 
   </style>
 </head>
@@ -224,6 +226,7 @@
     <div class="logo">
       HealthGuard <span class="logo-badge">Research Lab</span>
     </div>
+    
     <!-- Log out -->
     <form method="POST" action="{% url 'logout' %}" style="display: inline;">
         {% csrf_token %}
@@ -232,137 +235,159 @@
   </header>
 
   <div class="container">
-    
+
+    <div class="side-by-side" style="display: flex; gap: 50px;">
     <h1> Patient Records</h1>
-    {% for item in items %}
-      <details class="patient-wrapper">
-        
-        <!-- Visible Header / Trigger -->
-        <summary class="patient-header">
-          <div class="patient-info-group">
-                <div class="patient-identity">
-                    <h1>
-                        <a href="{% url 'patient_detail' item.id %}" class="patient-name-link">
-                        {{ item.prefix }} {{ item.first }} {{ item.middle }} {{ item.last }} {{ item.suffix }}
-                        </a>
-                    </h1>
-                    <p class="meta-subtitle">
-                        Gender: {{ item.gender|default:"N/A" }} &bull; Marital Status: {{ item.marital|default:"N/A" }}
-                    </p>
-                </div>
-      
-          </div>
-          <div class="toggle-icon" aria-hidden="true"></div>
-        </summary>
 
-        <!-- Collapsible Content -->
-        <main class="topics-grid">
+    <form method="GET" action="{% url 'patients' %}" class="search-wrapper">
+      <input
+        type="text"
+        name="q"
+        class="search-input"
+        placeholder="Search patients by name..."
+        value="{{ query }}"
+        autocomplete="off"
+      >
+      <button type="submit" class="search-btn">Search</button>
+    </form>
+    </div>
+{% if error %}
+        <p class="empty-state">{{ error }}</p>
+    {% elif query and not results %}
+        <p class="empty-state">No matching patients found.</p>
+    {% elif not query %}
+                    {% for item in items %}
+                  <details class="patient-wrapper">
+                    
+                    <!-- Visible Header / Trigger -->
+                    <summary class="patient-header">
+                      <div class="patient-info-group">
+                            <div class="patient-identity">
+                                <h1>
+                                    <a href="{% url 'patient_record_extra' item.id %}" class="patient-name-link">
+                                    {{ item.prefix }} {{ item.first }} {{ item.middle }} {{ item.last }} {{ item.suffix }}
+                                    </a>
+                                </h1>
+                                <p class="meta-subtitle">
+                                    Gender: {{ item.gender|default:"N/A" }} &bull; Marital Status: {{ item.marital|default:"N/A" }}
+                                </p>
+                            </div>
+                  
+                      </div>
+                      <div class="toggle-icon" aria-hidden="true"></div>
+                    </summary>
 
-          <!-- Topic 1: Personal & Demographics -->
-          <section class="topic-card">
-            <h2 class="topic-title">Personal & Demographics</h2>
-            <div class="data-list">
-              <div class="data-item">
-                <span class="data-label">Date of Birth</span>
-                <span class="data-value">{{ item.birthdate|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">Date of Death</span>
-                <span class="data-value">{{ item.deathdate|default:"Alive" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">Maiden Name</span>
-                <span class="data-value">{{ item.maiden|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">Marital Status</span>
-                <span class="data-value">{{ item.marital|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">Race</span>
-                <span class="data-value">{{ item.race|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">Ethnicity</span>
-                <span class="data-value">{{ item.ethnicity|default:"N/A" }}</span>
-              </div>
-            </div>
-          </section>
+                    <!-- Collapsible Content -->
+                    <main class="topics-grid">
 
-          <!-- Topic 2: Official Identification -->
-          <section class="topic-card">
-            <h2 class="topic-title">Official Identification</h2>
-            <div class="data-list">
-              <div class="data-item full-width">
-                <span class="data-label">SSN</span>
-                <span class="data-value">{{ item.ssn|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">Driver's License</span>
-                <span class="data-value">{{ item.drivers|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">Passport Number</span>
-                <span class="data-value">{{ item.passport|default:"N/A" }}</span>
-              </div>
-            </div>
-          </section>
+                      <!-- Topic 1: Personal & Demographics -->
+                      <section class="topic-card">
+                        <h2 class="topic-title">Personal & Demographics</h2>
+                        <div class="data-list">
+                          <div class="data-item">
+                            <span class="data-label">Date of Birth</span>
+                            <span class="data-value">{{ item.birthdate|default:"N/A" }}</span>
+                          </div>
+                          <div class="data-item">
+                            <span class="data-label">Date of Death</span>
+                            <span class="data-value">{{ item.deathdate|default:"Alive" }}</span>
+                          </div>
+                          <div class="data-item">
+                            <span class="data-label">Maiden Name</span>
+                            <span class="data-value">{{ item.maiden|default:"N/A" }}</span>
+                          </div>
+                          <div class="data-item">
+                            <span class="data-label">Marital Status</span>
+                            <span class="data-value">{{ item.marital|default:"N/A" }}</span>
+                          </div>
+                          <div class="data-item">
+                            <span class="data-label">Race</span>
+                            <span class="data-value">{{ item.race|default:"N/A" }}</span>
+                          </div>
+                          <div class="data-item">
+                            <span class="data-label">Ethnicity</span>
+                            <span class="data-value">{{ item.ethnicity|default:"N/A" }}</span>
+                          </div>
+                        </div>
+                      </section>
 
-          <!-- Topic 3: Residential Information -->
-          <section class="topic-card">
-            <h2 class="topic-title">Residential Address</h2>
-            <div class="data-list">
-              <div class="data-item full-width">
-                <span class="data-label">Street Address</span>
-                <span class="data-value">{{ item.address|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">City</span>
-                <span class="data-value">{{ item.city|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">State</span>
-                <span class="data-value">{{ item.state|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">County</span>
-                <span class="data-value">{{ item.county|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">Zip Code</span>
-                <span class="data-value">{{ item.zip|default:"N/A" }}</span>
-              </div>
-            </div>
-          </section>
+                    
 
-          <!-- Topic 4: Geographic Coordinates & Origin -->
-          <section class="topic-card">
-            <h2 class="topic-title">Geographic Data</h2>
-            <div class="data-list">
-              <div class="data-item full-width">
-                <span class="data-label">Birthplace</span>
-                <span class="data-value">{{ item.birthplace|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">FIPS Code</span>
-                <span class="data-value">{{ item.fips|default:"N/A" }}</span>
-              </div>
-              <div class="data-item">
-                <span class="data-label">Latitude</span>
-                <span class="data-value">{{ item.lat|default:"N/A" }}</span>
-              </div>
-              <div class="data-item full-width">
-                <span class="data-label">Longitude</span>
-                <span class="data-value">{{ item.lon|default:"N/A" }}</span>
-              </div>
-            </div>
-          </section>
+                    </main>
+                  </details>
+                {% empty %}
+                  <div class="empty-state">No records found in database.</div>
+                {% endfor %}
+    {% else %}
+        <ul class="results-list">
+            {% for item in results %}
+                <li class="suggestion-item">
+                    <a href="{% url 'patient_record_extra' item.id %}">
+                         
+                          <details class="patient-wrapper">
+                            
+                            <!-- Visible Header / Trigger -->
+                            <summary class="patient-header">
+                              <div class="patient-info-group">
+                                    <div class="patient-identity">
+                                        <h1>
+                                            <a href="{% url 'patient_record_extra' item.id %}" class="patient-name-link">
+                                            {{ item.prefix }} {{ item.first }} {{ item.middle }} {{ item.last }} {{ item.suffix }}
+                                            </a>
+                                        </h1>
+                                        <p class="meta-subtitle">
+                                            Gender: {{ item.gender|default:"N/A" }} &bull; Marital Status: {{ item.marital|default:"N/A" }}
+                                        </p>
+                                    </div>
+                          
+                              </div>
+                              <div class="toggle-icon" aria-hidden="true"></div>
+                            </summary>
 
-        </main>
-      </details>
-    {% empty %}
-      <div class="empty-state">No records found in database.</div>
-    {% endfor %}
+                            <!-- Collapsible Content -->
+                            <main class="topics-grid">
+
+                              <!-- Topic 1: Personal & Demographics -->
+                              <section class="topic-card">
+                                <h2 class="topic-title">Personal & Demographics</h2>
+                                <div class="data-list">
+                                  <div class="data-item">
+                                    <span class="data-label">Date of Birth</span>
+                                    <span class="data-value">{{ item.birthdate|default:"N/A" }}</span>
+                                  </div>
+                                  <div class="data-item">
+                                    <span class="data-label">Date of Death</span>
+                                    <span class="data-value">{{ item.deathdate|default:"Alive" }}</span>
+                                  </div>
+                                  <div class="data-item">
+                                    <span class="data-label">Maiden Name</span>
+                                    <span class="data-value">{{ item.maiden|default:"N/A" }}</span>
+                                  </div>
+                                  <div class="data-item">
+                                    <span class="data-label">Marital Status</span>
+                                    <span class="data-value">{{ item.marital|default:"N/A" }}</span>
+                                  </div>
+                                  <div class="data-item">
+                                    <span class="data-label">Race</span>
+                                    <span class="data-value">{{ item.race|default:"N/A" }}</span>
+                                  </div>
+                                  <div class="data-item">
+                                    <span class="data-label">Ethnicity</span>
+                                    <span class="data-value">{{ item.ethnicity|default:"N/A" }}</span>
+                                  </div>
+                                </div>
+                              </section>
+                            </main>
+                          </details>
+                        {% empty %}
+                          <div class="empty-state">No records found in database.</div>
+                        
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+   
   </div>
 
 </body>

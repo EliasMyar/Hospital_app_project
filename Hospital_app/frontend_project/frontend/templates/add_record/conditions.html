@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Condition Record</title>
+    <link rel="stylesheet" href="{% static 'forms1.css' %}">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="logo">
+            HealthGuard <span class="logo-badge">Research Lab</span>
+        </div>
+        <form method="POST" action="{% url 'logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn-light">Log out</button>
+        </form>
+
+        </header>
+
+    <div class="container">
+
+        <h1 class="page-title">Condition Records</h1>
+        <p class="page-subtitle">Patient: {{ patient_first }} {{ patient_last }}</p>
+
+        <main class="content">
+                {% for condition in conditions %}
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="timestamps">
+                                📅 {{ condition.start }} &mdash; {{ condition.stop|default:"Present" }}
+                            </span>
+                            {% if condition.stop %}
+                                <span class="status-badge status-past">Resolved</span>
+                            {% else %}
+                                <span class="status-badge status-active">Active</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="description-block">
+                            <span class="label">Condition Description</span>
+                            <span class="value">{{ condition.description }}</span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">No medical conditions found for this patient.</div>
+                {% endfor %}
+            </main>
+
+    </div>
+
+</body>
+</html>

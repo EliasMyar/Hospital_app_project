@@ -12,6 +12,8 @@
       --card-bg: #1e293b;
       --border-color: #334155;
       --text-main: #f8fafc;
+      --card-bg: #1e293b;
+      --border-color: #334155;
       --text-muted: #94a3b8;
       --primary: #0284c7;
       --primary-light: #38bdf8;
@@ -40,35 +42,6 @@
       gap: 1.5rem;
     }
 
-    h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-    }
-
-    /* Search area */
-    .search-wrapper {
-      max-width: 480px;
-    }
-
-    .search-input {
-      width: 100%;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 0.85rem 1rem;
-      color: var(--text-main);
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .search-input:focus {
-      border-color: var(--primary);
-    }
 
     .suggestion-item {
       display: flex;
@@ -137,19 +110,21 @@
       </form>
     </header>
 
-    <h1>Patient Records</h1>
+    <div class="side-by-side" style="display: flex; gap: 50px;">
+      <h1>Patient Records</h1>
 
-    <form method="GET" action="{% url 'patient_search' %}" class="search-wrapper">
-      <input
-        type="text"
-        name="q"
-        class="search-input"
-        placeholder="Search patients by name..."
-        value="{{ query }}"
-        autocomplete="off"
-      >
-      <button type="submit" class="search-btn">Search</button>
-    </form>
+      <form method="GET" action="{% url 'patient_search' %}" class="search-wrapper">
+        <input
+          type="text"
+          name="q"
+          class="search-input"
+          placeholder="Search patients by name..."
+          value="{{ query }}"
+          autocomplete="off"
+        >
+        <button type="submit" class="search-btn">Search</button>
+      </form>
+    </div>
 
     {% if error %}
         <p class="empty-state">{{ error }}</p>
@@ -161,7 +136,7 @@
         <ul class="results-list">
             {% for p in results %}
                 <li class="suggestion-item">
-                    <a href="/patient_header/{{ p.id }}">
+                    <a href="{% url 'patient_record' p.id %}">
                         <span class="suggestion-name">{{ p.name }}</span>
                         <span class="suggestion-dob">Birthdate: {{ p.birthdate }}</span>
                     </a>

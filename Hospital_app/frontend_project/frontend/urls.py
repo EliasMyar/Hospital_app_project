@@ -27,9 +27,23 @@ urlpatterns = [
         path('login/', views.login_view, name='login'), # Browsing to http://127.0.0.1:8000/login/ runs 'login'
         path('patients/', views.patient_data, name='patients'), # Browsing to http://127.0.0.1:8000/patients/ runs 'patients'
         path('logout/', views.logout_view, name='logout'), # Browsing to http://127.0.0.1:8000/logout/ runs 'logout'
-        path('patient/<str:patient_id>/', views.patient_detail, name='patient_detail'), # Browsing to http://127.0.0.1:8000/patient-detail/ runs 'patient_detail'
         path('patient_search/', views.patient_search, name='patient_search'),
-        path('patient_header/<str:patient_id>/', views.patient_header, name='patient_header'), # Browsing to http://
-        path('patient_list/<str:patient_id>/', views.patient_list, name='patient_list'),
+     
+        # Doctor
+        path('patient_record_extra/<str:patient_id>/', views.patient_record_extra, name='patient_record_extra'),
+        
+        # Nurse 
+        path('patient_record/<str:patient_id>/', views.patient_record, name='patient_record'),
+                
+        # View Records
+        path('patient_allergies/<str:patient_id>/', views.patient_allergies, name='patient_allergies'),
+        path('patient_careplans/<str:patient_id>/', views.patient_careplans, name='patient_careplans'),
+        path('patient_conditions/<str:patient_id>/', views.patient_conditions, name='patient_conditions'),
+        path('patient_devices/<str:patient_id>/', views.patient_devices, name='patient_devices'),
+        path('patient_imaging_studies/<str:patient_id>/', views.patient_imaging_studies, name='patient_imaging_studies'),
+        path('patient_immunizations/<str:patient_id>/', views.patient_immunizations, name='patient_immunizations'),
+        path('patient_medications/<str:patient_id>/', views.patient_medications, name='patient_medications'),
+        path('patient_observations/<str:patient_id>/', views.patient_observations, name='patient_observations'),
+        path('patient_procedures/<str:patient_id>/', views.patient_procedures, name='patient_procedures'),
 ]
 

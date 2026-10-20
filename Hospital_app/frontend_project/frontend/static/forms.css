@@ -1,0 +1,272 @@
+/* forms.css: shared styling for all record input pages.
+   Visual language matches the Patient Records Dashboard. */
+
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --bg-main: #f8fafc;
+    --card-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --warning-bg: #fffbeb;
+    --warning-border: #fef3c7;
+    --warning-text: #b45309;
+    --danger: #b91c1c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    margin: 0;
+    padding: 0 0 48px;
+    line-height: 1.5;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.logo {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.logo-badge {
+    margin-left: 6px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #3730a3;
+    background: #e0e7ff;
+    border-radius: 9999px;
+}
+
+.inline-form { display: inline; margin: 0; }
+
+.logout-btn-light {
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-main);
+    background: var(--card-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+.logout-btn-light:hover { background: var(--primary-light); }
+
+/* ---------- Layout ---------- */
+.container {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 32px 16px 0;
+}
+
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 24px 0 4px;
+}
+
+.page-subtitle {
+    margin: 0 0 24px;
+    color: var(--text-muted);
+}
+
+/* ---------- Record type navigation ---------- */
+.record-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.record-nav a {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 9999px;
+    background: var(--card-bg);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.record-nav a:hover { background: var(--primary-light); color: var(--text-main); }
+.record-nav a.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+/* ---------- Form sections ---------- */
+.record-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+fieldset {
+    margin: 0;
+    min-width: 0;
+}
+
+.section {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 4px 24px 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.section-title {
+    padding: 0 8px;
+    margin-left: -8px;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    padding-top: 12px;
+}
+
+.span-full { grid-column: 1 / -1; }
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Same label treatment as the dashboard */
+.form-group label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.req { color: var(--danger); }
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-main);
+    background-color: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.form-group input:hover,
+.form-group select:hover { border-color: var(--border-strong); }
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    background-color: var(--card-bg);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* ---------- Reactions (allergy page) ---------- */
+.reactions-container {
+    background-color: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    border-radius: 8px;
+    padding: 4px 20px 20px;
+}
+
+.reactions-title {
+    padding: 0 8px;
+    margin-left: -8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--warning-text);
+}
+
+.reactions-container .form-group label { color: var(--warning-text); }
+.reactions-container .form-group input,
+.reactions-container .form-group select {
+    background-color: var(--card-bg);
+    border-color: #fde68a;
+}
+
+/* ---------- Actions ---------- */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.btn {
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+
+.btn-secondary {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border-color: var(--border-strong);
+}
+.btn-secondary:hover { background: var(--primary-light); }
+
+.btn:focus-visible,
+.record-nav a:focus-visible,
+.logout-btn-light:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.4);
+    outline-offset: 2px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 520px) {
+    .site-header { padding: 12px 16px; }
+    .section, .reactions-container { padding-left: 16px; padding-right: 16px; }
+    .form-actions { flex-direction: column-reverse; }
+    .btn { text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

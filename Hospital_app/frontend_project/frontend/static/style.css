@@ -1,4 +1,23 @@
 
+:root {
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --bg-main: #f8fafc;
+    --card-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --success-bg: #ecfdf5;
+    --success-text: #047857;
+    --neutral-bg: #f1f5f9;
+    --neutral-text: #475569;
+    --card-bg-search: #1e293b;
+    --border-color-search: #334155;
+     --text-main-search: #f8fafc;
+}
+
+
 .logo {
     display: flex;
     align-items: center;
@@ -76,7 +95,7 @@ padding: 1rem 1.5rem;
     background-color: #060870;
     color: #ffffff;
     border: 1px solid #020229;
-    padding: 8px 14px;  
+    padding: 5px 13px;  
     border-radius: 7px;
     font-weight: 600;
     cursor: pointer;
@@ -85,4 +104,58 @@ padding: 1rem 1.5rem;
 .search-btn:hover {
     background-color: #020229;
     border-color: #020229;
+}
+
+.btn-secondary {
+    margin-left: auto;   /* pushes this link and the logout button to the right edge */
+    margin-right: 5px;  /* gap between the link and the logout button */
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #2563eb;
+    text-decoration: none;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 6px 14px;
+    transition: background-color 0.15s ease;
+}
+
+.btn-secondary:hover { background: #dbeafe; }
+/* 1. Add the new link to the existing focus rule */
+.record-nav a:focus-visible,
+.logout-btn-light:focus-visible,
+.btn-secondary:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.4);
+    outline-offset: 2px;
+}
+
+.search-wrapper {
+    display: flex;
+    gap: 8px;
+    max-width: 480px;
+}
+
+.search-input {
+    flex: 1;          /* take all the space the button doesn't need */
+    min-width: 0;     /* lets the input shrink on narrow screens */
+    width: 400px;
+    background: var(--card-bg-search);
+    border: 1px solid var(--border-color-search);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;   /* the 2.75rem left padding was for the removed icon */
+    color: var(--text-main-search);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+.search-input:focus {
+      border-color: var(--primary);
+}  
+.search-input::placeholder {
+      color: var(--text-muted);
+}
+
+.search-btn {
+    flex-shrink: 0;   /* the button keeps its size */
 }

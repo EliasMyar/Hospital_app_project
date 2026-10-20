@@ -2,7 +2,7 @@
 # from curses import wrapper
 # import token
 
-from django.http import JsonResponse, request
+from django.http import JsonResponse
 from .models import AuthToken
 
 def token_required(view_func): 

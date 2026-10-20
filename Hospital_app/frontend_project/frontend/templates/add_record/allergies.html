@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Allergy Record</title>
+    <link rel="stylesheet" href="{% static 'forms1.css' %}">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="logo">
+            HealthGuard <span class="logo-badge">Research Lab</span>
+        </div>
+         <form method="POST" action="{% url 'logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn-light">Log out</button>
+        </form>
+    </header>
+
+    <div class="container">
+
+        <h1 class="page-title">Allergy Records</h1>
+        <p class="page-subtitle">Patient: {{ patient_first }} {{ patient_last }}</p>
+
+        <main class="content">
+                {% for item in allergies %}
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="timestamps">
+                                📅 {{ item.start }} &mdash; {{ item.stop|default:"Present" }}
+                            </span>
+                            {% if item.stop %}
+                                <span class="status-badge status-past">Resolved</span>
+                            {% else %}
+                                <span class="status-badge status-active">Active</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="info-grid">
+                            
+                            <div class="info-block">
+                                <span class="label">Type</span>
+                                <span class="value">{{ item.type }}</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">Category</span>
+                                <span class="value">{{ item.category }}</span>
+                            </div>
+                        </div>
+
+                        <div class="description-block">
+                            <span class="label">Description</span>
+                            <span class="value">{{ item.description }}</span>
+                        </div>
+
+                        {% if item.reaction1 or item.reaction2 %}
+                        <div class="reactions-container">
+                            <div class="reactions-title">Recorded Reactions</div>
+                            
+                            {% if item.reaction1 %}
+                            <div class="reaction-row">
+                                <span><strong>Reaction:</strong> {{ item.reaction1 }}</span>
+                                <span><strong>Desc:</strong> {{ item.description1 }}</span>
+                                <span><strong>Severity:</strong> {{ item.severity1 }}</span>
+                            </div>
+                            {% endif %}
+
+                            {% if item.reaction2 %}
+                            <div class="reaction-row">
+                                <span><strong>Reaction:</strong> {{ item.reaction2 }}</span>
+                                <span><strong>Desc:</strong> {{ item.description2 }}</span>
+                                <span><strong>Severity:</strong> {{ item.severity2 }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="empty-state">No allergy records found for this patient.</div>
+                {% endfor %}
+            </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+/* forms.css: shared styling for the patient record pages.
+   Visual language matches the Patient Records Dashboard. */
+
+:root {
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --bg-main: #f8fafc;
+    --card-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --success-bg: #ecfdf5;
+    --success-text: #047857;
+    --neutral-bg: #f1f5f9;
+    --neutral-text: #475569;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    margin: 0;
+    padding: 0 0 48px;
+    line-height: 1.5;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.logo {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.logo-badge {
+    margin-left: 6px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #3730a3;
+    background: #e0e7ff;
+    border-radius: 9999px;
+}
+
+.inline-form { display: inline; margin: 0; }
+
+.logout-btn-light {
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-main);
+    background: var(--card-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+.logout-btn-light:hover { background: var(--primary-light); }
+
+/* ---------- Header: link to the patient's record overview ---------- */
+.btn-secondary {
+    margin-left: auto;   /* pushes this link and the logout button to the right edge */
+    margin-right: 12px;  /* gap between the link and the logout button */
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+    background: var(--primary-light);
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 6px 14px;
+    transition: background-color 0.15s ease;
+}
+
+.btn-secondary:hover { background: #dbeafe; }
+/* 1. Add the new link to the existing focus rule */
+.record-nav a:focus-visible,
+.logout-btn-light:focus-visible,
+.btn-secondary:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.4);
+    outline-offset: 2px;
+}
+
+/* ---------- Layout ---------- */
+.container {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 32px 16px 0;
+}
+
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 24px 0 4px;
+}
+
+.page-subtitle {
+    margin: 0 0 24px;
+    color: var(--text-muted);
+}
+
+/* ---------- Record type navigation ---------- */
+.record-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.record-nav a {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 9999px;
+    background: var(--card-bg);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.record-nav a:hover { background: var(--primary-light); color: var(--text-main); }
+.record-nav a.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+/* ---------- Record cards ---------- */
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    /* border-bottom: 1px solid var(--border-color); */
+}
+
+.timestamps {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.status-badge {
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border-radius: 9999px;
+}
+.status-active { color: var(--success-text); background: var(--success-bg); }
+.status-past { color: var(--neutral-text); background: var(--neutral-bg); }
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.info-block,
+.description-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.description-block {
+    margin-top: 10px;
+    padding-top: 16px;
+    /* border-top: 1px solid var(--border-color); */
+}
+
+/* Same label treatment as the dashboard */
+.label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.value {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+
+.empty-state {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    background: var(--card-bg);
+    border: 1px dashed var(--border-strong);
+    border-radius: 12px;
+}
+
+/* ---------- Focus ---------- */
+.record-nav a:focus-visible,
+.logout-btn-light:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.4);
+    outline-offset: 2px;
+}
+.btn-secondary:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.4);
+    outline-offset: 2px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 520px) {
+    .site-header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+    .card { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

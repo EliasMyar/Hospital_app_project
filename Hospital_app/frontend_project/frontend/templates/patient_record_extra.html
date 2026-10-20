@@ -1,0 +1,292 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Records Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 16px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            color: var(--text-main);
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 24px 0;
+            letter-spacing: -0.025em;
+        }
+
+        /* Dashboard record links */
+        .records-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .record-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+
+            padding: 20px 24px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+            color: var(--text-main);
+            text-decoration: none;
+
+            transition: background-color 0.15s ease,
+                        border-color 0.15s ease;
+        }
+
+        .record-link:hover {
+            background-color: var(--primary-light);
+            border-color: #bfdbfe;
+        }
+
+        .record-link:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .record-title {
+            margin: 0;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .record-description {
+            margin: 4px 0 0;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .badge-count {
+            flex-shrink: 0;
+            background-color: #e0e7ff;
+            color: #3730a3;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 9999px;
+        }
+
+        .arrow {
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            margin-left: 8px;
+        }
+
+        .record-right {
+            display: flex;
+            align-items: center;
+        }
+
+        @media (max-width: 480px) {
+            .record-link {
+                padding: 16px;
+            }
+
+            .record-title {
+                font-size: 1rem;
+            }
+        }
+
+       
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header class="site-header">
+            <div class="logo">
+                HealthGuard
+                <span class="logo-badge">Research Lab</span>
+            </div>
+            <a href="{% url 'patients' %}" class="btn-secondary">Cancel</a>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn-light">
+                    Log out
+                </button>
+            </form>
+        </header>
+        <div class="site-header">
+            <h1 class="page-title">
+                {{ patient_first }} {{ patient_last }}
+            </h1>                            
+        </div>
+
+        <div class="records-list">
+
+            <!-- Allergies -->
+            <a class="record-link"
+               href="{% url 'patient_allergies' patient_id %}">
+                <div>
+                    <h2 class="record-title">Allergies</h2>                   
+                    <p class="record-description">
+                        View allergy records
+                    </p>
+                    
+                </div>
+                <div class="record-right">
+                    <span class="badge-count">{{ allergies}}</span>
+                    <span class="arrow">&rarr;</span>
+                </div>
+            </a>
+
+            <!-- Care Plans -->
+            <a class="record-link"
+               href="{% url 'patient_careplans' patient_id %}">
+                <div>
+                    <h2 class="record-title">Care Plans</h2>
+                    <p class="record-description">
+                        View treatment and care plan records
+                    </p>
+                </div>
+                <div class="record-right">
+                    <span class="badge-count">{{ careplans}}</span>
+                    <span class="arrow">&rarr;</span>
+                </div>
+            </a> 
+
+            <!-- Conditions -->
+            <a class="record-link"
+               href="{% url 'patient_conditions' patient_id %}">
+                <div>
+                    <h2 class="record-title">Conditions</h2>
+                    <p class="record-description">
+                        View recorded medical conditions
+                    </p>
+                </div>
+                <div class="record-right">
+                    <span class="badge-count">{{ conditions}}</span>
+                    <span class="arrow">&rarr;</span>
+                </div>
+            </a>
+
+            <!-- Devices -->
+            <a class="record-link"
+               href="{% url 'patient_devices' patient_id %}">
+                <div>
+                    <h2 class="record-title">Devices</h2>
+                    <p class="record-description">
+                        View medical devices associated with the patient
+                    </p>
+                </div>
+                <div class="record-right">
+                    <span class="badge-count">{{ devices }}</span>
+                    <span class="arrow">&rarr;</span>
+                </div>
+            </a>
+
+            <!-- Imaging Studies -->
+            <a class="record-link"
+               href="{% url 'patient_imaging_studies' patient_id %}">
+                <div>
+                    <h2 class="record-title">Imaging Studies</h2>
+                    <p class="record-description">
+                        View medical imaging examinations
+                    </p>
+                </div>
+                <div class="record-right">
+                    <span class="badge-count">{{ imaging_studies}}</span>
+                    <span class="arrow">&rarr;</span>
+                </div>
+            </a>
+
+            <!-- Immunizations -->
+            <a class="record-link"
+               href="{% url 'patient_immunizations' patient_id %}">
+                <div>
+                    <h2 class="record-title">Immunizations</h2>
+                    <p class="record-description">
+                        View Immunization records
+                    </p>
+                </div>
+                <div class="record-right">
+                    <span class="badge-count">{{ immunizations}}</span>
+                    <span class="arrow">&rarr;</span>
+                </div>
+            </a>
+
+            <!-- Medications -->
+            <a class="record-link"
+               href="{% url 'patient_medications' patient_id %}">
+                <div>
+                    <h2 class="record-title">Medications</h2>
+                    <p class="record-description">
+                        View prescribed and previous medications
+                    </p>
+                </div>
+                <div class="record-right">
+                    <span class="badge-count">{{ medications}}</span>
+                   <span class="arrow">&rarr;</span>
+                </div>
+            </a>
+
+            <!-- Observations -->
+            <a class="record-link"
+               href="{% url 'patient_observations' patient_id %}">
+                <div>
+                    <h2 class="record-title">Observations</h2>
+                    <p class="record-description">
+                        View clinical observations
+                    </p>
+                </div>
+                <div class="record-right">
+                    <span class="badge-count">{{ observations}}</span>
+                   <span class="arrow">&rarr;</span>
+                </div>
+            </a>
+
+            <!-- Procedures -->
+            <a class="record-link"
+               href="{% url 'patient_procedures' patient_id %}">
+                <div>
+                    <h2 class="record-title">Procedures</h2>
+                    <p class="record-description">
+                        View recorded medical procedures
+                    </p>
+                </div>
+                <div class="record-right">
+                    <span class="badge-count">{{ procedures}}</span>
+                    <span class="arrow">&rarr;</span>
+                </div>
+            </a>
+
+        </div>
+    </div>
+</body>
+</html>
