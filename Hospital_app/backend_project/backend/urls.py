@@ -5,7 +5,9 @@ urlpatterns = [ path('login/', api_views.api_login, name='api_login'),
                 path('logout/', api_views.api_logout, name='api_logout'),
                 path('patients/', api_views.api_patients, name='api_patients'),
                 path('patients_search/', api_views.api_patient_search, name='api_patient_search'),
-              
+                path('patient/me/', api_views.api_patient_me, name = 'api_patient_me'), # patient can’t change a URL to view someone else’s record (ISO 27799 14.1.1.2 & GDPR Art. 15)
+                path('patient/me/record/', api_views.api_patient_record_me, name='api_patient_record_me'),
+
                 # adding records for a specific patient
                 path('patients_record/<str:patient_id>/', api_views.api_patient_record, name='api_patient_record'),
                 path('patients_allergies/<str:patient_id>/', api_views.api_patient_allergies, name='api_patient_allergies'),

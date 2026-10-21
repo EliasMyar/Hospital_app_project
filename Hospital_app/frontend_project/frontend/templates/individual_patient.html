@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ patient.first }} {{ patient.last }} - Patient Account</title>
+    <link rel="stylesheet" href="{% static 'style1.css' %}">
+</head>
+
+<body>
+
+    <div class="account-container">
+         <header class="site-header">
+            <div class="logo">
+                HealthGuard
+                <span class="logo-badge">Research Lab</span>
+            </div>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn-light">
+                    Log out
+                </button>
+            </form>
+        </header>        
+        
+        <h1>Welcome, {{ patient.prefix }} {{ patient.first }} {{ patient.last }}</h1>
+
+        <!-- Action Button -->
+        <div class="action-bar">
+            <a href="{% url 'patient_record_me' %}" class="btn-primary">View All Records</a>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="grid-container">
+            
+            <!-- Personal Information Card -->
+            <div class="card">
+                <h2>Personal Information</h2>
+                <ul class="info-list">
+                    <li><strong>Birthdate:</strong> {{ patient.birthdate|default:"N/A" }}</li>
+                    <li><strong>Deathdate:</strong> {{ patient.deathdate|default:"Living" }}</li>
+                    <li><strong>Gender:</strong> {{ patient.gender|default:"N/A" }}</li>
+                    <li><strong>Marital Status:</strong> {{ patient.marital|default:"N/A" }}</li>
+                    <li><strong>Race:</strong> {{ patient.race|default:"N/A" }}</li>
+                    <li><strong>Ethnicity:</strong> {{ patient.ethnicity|default:"N/A" }}</li>
+                    <li><strong>Birthplace:</strong> {{ patient.birthplace|default:"N/A" }}</li>
+                </ul>
+            </div>
+
+            <!-- Identification Card -->
+            <div class="card">
+                <h2>Identification</h2>
+                <ul class="info-list">
+                    <li><strong>SSN:</strong> {{ patient.ssn|default:"N/A" }}</li>
+                    <li><strong>Driver's License:</strong> {{ patient.drivers|default:"N/A" }}</li>
+                    <li><strong>Passport:</strong> {{ patient.passport|default:"N/A" }}</li>
+                </ul>
+            </div>
+
+            <!-- Address & Location Card -->
+            <div class="card full-width">
+                <h2>Address & Location</h2>
+                <ul class="info-list">
+                    <li><strong>Address:</strong> {{ patient.address }}, {{ patient.city }}, {{ patient.state }} {{ patient.zip }}</li>
+                    <li><strong>County:</strong> {{ patient.county|default:"N/A" }} (FIPS: {{ patient.fips|default:"N/A" }})</li>
+                    <li><strong>Coordinates:</strong> Lat: {{ patient.lat|default:"N/A" }}, Lon: {{ patient.lon|default:"N/A" }}</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

@@ -34,6 +34,10 @@ urlpatterns = [
         
         # Nurse 
         path('patient_record/<str:patient_id>/', views.patient_record, name='patient_record'),
+
+        # Patient
+        path('patient/me/', views.patient_me, name='patient_me'),
+        path('patient/record/me', views.patient_record_me, name='patient_record_me'),
                 
         # View Records
         path('patient_allergies/<str:patient_id>/', views.patient_allergies, name='patient_allergies'),

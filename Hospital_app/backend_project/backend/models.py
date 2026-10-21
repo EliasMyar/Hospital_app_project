@@ -25,7 +25,7 @@ class AuthToken(models.Model):
         return timezone.now() > self.created + lifetime  # returns True if the token is expired, False otherwise
 
 class Patients(models.Model):
-    id = models.TextField(blank=True, null=False, primary_key=True)
+    id = models.TextField(blank=False, null=False, unique=True, primary_key=True)
     birthdate = models.TextField(blank=True, null=True)
     deathdate = models.TextField(blank=True, null=True)
     ssn = models.TextField(blank=True, null=True)
@@ -50,6 +50,11 @@ class Patients(models.Model):
     zip = models.BigIntegerField(blank=True, null=True)
     lat = models.FloatField(blank=True, null=True)
     lon = models.FloatField(blank=True, null=True)
+
+    # A string method to display names in the admin search for patients account creation
+    def __str__(self):
+        name = f"{self.first or ''} {self.last or ''}".strip() or 'Unnamed patient'
+        return f"{name} ({self.birthdate})"
     
     class Meta:
         managed = False
@@ -204,6 +209,15 @@ class UserProfile(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     hospital_role = models.IntegerField(choices=ROLE_CHOICES)
+    patient = models.OneToOneField(Patients, to_field='id' ,null=True, blank=True, on_delete=models.SET_NULL)
 
     def __str__(self):
         return self.user.username
+
+    # Checks if the patient records are linked to patient accounts
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.hospital_role == self.PATIENT and self.patient is None:
+            raise ValidationError('A Patient account must be linked to a patient record.')
+        if self.hospital_role != self.PATIENT and self.patient is not None:
+            raise ValidationError('Only Patient accounts can be linked to a patient record.')

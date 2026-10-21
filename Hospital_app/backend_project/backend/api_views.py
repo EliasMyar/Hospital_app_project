@@ -133,7 +133,7 @@ def api_patient_record(request, patient_id):
 ###### View Individual patient records ##################################
 
 @token_required
-@role_required(UserProfile.NURSE, UserProfile.DOCTOR)
+@role_required(UserProfile.NURSE, UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_allergies(request, patient_id):
     patient = get_object_or_404(Patients, id=patient_id)
 
@@ -148,7 +148,7 @@ def api_patient_allergies(request, patient_id):
 
 
 @token_required
-@role_required(UserProfile.DOCTOR)
+@role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_careplans(request, patient_id):
     patient = get_object_or_404(Patients, id=patient_id)
     careplans = Careplans.objects.filter(patient=patient)
@@ -160,7 +160,7 @@ def api_patient_careplans(request, patient_id):
     })
 
 @token_required
-@role_required(UserProfile.DOCTOR)
+@role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_conditions(request, patient_id):
     patient = get_object_or_404(Patients, id=patient_id)
     conditions = Conditions.objects.filter(patient=patient)
@@ -173,7 +173,7 @@ def api_patient_conditions(request, patient_id):
     })
 
 @token_required
-@role_required(UserProfile.NURSE, UserProfile.DOCTOR)
+@role_required(UserProfile.NURSE, UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_devices(request, patient_id):
     patient = get_object_or_404(Patients, id=patient_id)
     devices = Devices.objects.filter(patient=patient)
@@ -186,7 +186,7 @@ def api_patient_devices(request, patient_id):
     })
 
 @token_required
-@role_required(UserProfile.DOCTOR)
+@role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_imaging_studies(request, patient_id):
     patient = get_object_or_404(Patients, id=patient_id)
     imaging_studies = ImagingStudies.objects.filter(patient=patient)
@@ -199,7 +199,7 @@ def api_patient_imaging_studies(request, patient_id):
     })
 
 @token_required
-@role_required(UserProfile.NURSE, UserProfile.DOCTOR)
+@role_required(UserProfile.NURSE, UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_immunizations(request, patient_id):
     patient = get_object_or_404(Patients, id=patient_id)
     immunizations = Immunizations.objects.filter(patient=patient)
@@ -211,7 +211,7 @@ def api_patient_immunizations(request, patient_id):
     })
 
 @token_required
-@role_required(UserProfile.NURSE, UserProfile.DOCTOR)
+@role_required(UserProfile.NURSE, UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_medications(request, patient_id):
     patient = get_object_or_404(Patients, id=patient_id)
     medications = Medications.objects.filter(patient=patient)
@@ -223,7 +223,7 @@ def api_patient_medications(request, patient_id):
     })
 
 @token_required
-@role_required(UserProfile.DOCTOR)
+@role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_observations(request, patient_id):
     patient = get_object_or_404(Patients, id=patient_id)
     observations = Observations.objects.filter(patient=patient)
@@ -235,7 +235,7 @@ def api_patient_observations(request, patient_id):
     })
 
 @token_required
-@role_required(UserProfile.DOCTOR)
+@role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_procedures(request, patient_id):
     patient = get_object_or_404(Patients, id=patient_id)
     procedures = Procedures.objects.filter(patient=patient)
@@ -248,3 +248,47 @@ def api_patient_procedures(request, patient_id):
     })
 
 #######################################################################################################
+@token_required
+@role_required(UserProfile.PATIENT)
+def api_patient_me(request):
+    patient_id = request.auth_user.userprofile.patient_id
+    if patient_id is None:
+        return JsonResponse({'error': 'No patient record linked to this account'}, status=404)
+
+    patient = Patients.objects.filter(id=patient_id).values().first()
+
+    return JsonResponse({'patient' : patient})
+
+
+@token_required
+@role_required(UserProfile.PATIENT)
+def api_patient_record_me(request):
+    patient_id = request.auth_user.userprofile.patient_id
+    if patient_id is None:
+        return JsonResponse({'error': 'No patient record linked to this account'}, status=404)
+
+    patient = get_object_or_404(Patients, id=patient_id)
+    allergies = Allergies.objects.filter(patient=patient).count()
+    careplans = Careplans.objects.filter(patient=patient).count()
+    conditions = Conditions.objects.filter(patient=patient).count()
+    devices = Devices.objects.filter(patient=patient).count()
+    imaging_studies = ImagingStudies.objects.filter(patient=patient).count()
+    immunizations = Immunizations.objects.filter(patient=patient).count()
+    medications = Medications.objects.filter(patient=patient).count()
+    observations = Observations.objects.filter(patient=patient).count()
+    procedures = Procedures.objects.filter(patient=patient).count()
+
+    return JsonResponse({
+                'id': patient.id,
+                'first': patient.first,
+                'last': patient.last,
+                'allergies': allergies,
+                'careplans': careplans,
+                'conditions': conditions,
+                'devices': devices,
+                'imaging_studies': imaging_studies,
+                'immunizations': immunizations,
+                'medications': medications,
+                'observations': observations,
+                'procedures': procedures,
+            })

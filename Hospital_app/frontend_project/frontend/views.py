@@ -57,7 +57,7 @@ def login_view(request):
             elif role == NURSE:
                 return redirect('patient_search')
             elif role == PATIENT:
-                return redirect('patient_detail')
+                return redirect('patient_me')
             return redirect('home')
 
         error = resp.json().get('error', 'Invalid credentials')
@@ -219,9 +219,6 @@ def patient_record_extra(request, patient_id):
                                                     'observations': resp.json().get('observations', []), 
                                                     'procedures': resp.json().get('procedures', [])
                                                     })
-
-
-
 
 ###### View records for a specific patient ###########################################
 
@@ -409,3 +406,53 @@ def patient_procedures(request, patient_id):
                                                             'procedures': resp.json().get('procedures', [])})
 
 ##########################################################################################################
+
+
+@token_login_required
+def patient_me(request):
+    token = request.session.get('auth_token')
+    try:
+        resp = requests.get(
+            f'{settings.BACKEND_URL}/api/patient/me/',
+            headers={'Authorization': f'Token {token}'},
+            timeout=5,
+        )
+    except requests.exceptions.RequestException:
+        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
+
+    if resp.status_code != 200:
+        request.session.flush()
+        return redirect('login')
+    
+    return render(request, 'individual_patient.html', {'patient': resp.json().get('patient', [])})
+
+
+@token_login_required
+def patient_record_me(request):
+    token = request.session.get('auth_token')
+    try:
+        resp = requests.get(
+            f'{settings.BACKEND_URL}/api/patient/me/record/',
+            headers={'Authorization': f'Token {token}'},
+            timeout=5,
+        )
+    except requests.exceptions.RequestException:
+        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
+
+    if resp.status_code != 200:
+        request.session.flush()
+        return redirect('login')
+
+    return render(request, 'patient_record_me.html', {'patient_id': resp.json().get('id'),
+                                                    'patient_first': resp.json().get('first', ''),
+                                                    'patient_last': resp.json().get('last', ''),                                                    
+                                                    'allergies': resp.json().get('allergies', []),
+                                                    'careplans': resp.json().get('careplans', []),
+                                                    'conditions': resp.json().get('conditions', []),
+                                                    'devices': resp.json().get('devices', []),
+                                                    'imaging_studies': resp.json().get('imaging_studies', []),
+                                                    'immunizations': resp.json().get('immunizations', []), 
+                                                    'medications': resp.json().get('medications', []), 
+                                                    'observations': resp.json().get('observations', []), 
+                                                    'procedures': resp.json().get('procedures', [])
+                                                    })
