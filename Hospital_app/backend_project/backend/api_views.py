@@ -135,117 +135,237 @@ def api_patient_record(request, patient_id):
 @token_required
 @role_required(UserProfile.NURSE, UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_allergies(request, patient_id):
-    patient = get_object_or_404(Patients, id=patient_id)
 
-    allergies = Allergies.objects.filter(patient=patient) 
+    roles = [UserProfile.DOCTOR, UserProfile.NURSE]
+    if request.auth_user.userprofile.hospital_role in roles:
+        patient = get_object_or_404(Patients, id=patient_id)
+        allergies = Allergies.objects.filter(patient=patient) 
 
-    return JsonResponse({
-        'id': patient.id,
-        'first': patient.first,
-        'last': patient.last,
-        'allergies': list(allergies.values('start', 'stop', 'type', 'category', 'description', 'reaction1', 'reaction2', 'description1', 'description2', 'severity1', 'severity2')),
-    })
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'allergies': list(allergies.values('start', 'stop', 'type', 'category', 'description', 'reaction1', 'reaction2', 'description1', 'description2', 'severity1', 'severity2')),
+        })
+    elif request.auth_user.userprofile.hospital_role == UserProfile.PATIENT:
+        p_id = request.auth_user.userprofile.patient_id
+        patient = get_object_or_404(Patients, id=p_id)
+        allergies = Allergies.objects.filter(patient=patient) 
+
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'allergies': list(allergies.values('start', 'stop', 'type', 'category', 'description', 'reaction1', 'reaction2', 'description1', 'description2', 'severity1', 'severity2')),
+        })
 
 
 @token_required
 @role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_careplans(request, patient_id):
-    patient = get_object_or_404(Patients, id=patient_id)
-    careplans = Careplans.objects.filter(patient=patient)
-    return JsonResponse({
-        'id': patient.id,
-        'first': patient.first,
-        'last': patient.last,
-        'careplans': list(careplans.values('start', 'stop', 'reasondescription', 'description')),
-    })
+
+    if request.auth_user.userprofile.hospital_role == UserProfile.DOCTOR:
+        patient = get_object_or_404(Patients, id=patient_id)
+        careplans = Careplans.objects.filter(patient=patient)
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'careplans': list(careplans.values('start', 'stop', 'reasondescription', 'description')),
+        })
+    elif request.auth_user.userprofile.hospital_role == UserProfile.PATIENT:
+        p_id = request.auth_user.userprofile.patient_id
+        patient = get_object_or_404(Patients, id=p_id)
+        careplans = Careplans.objects.filter(patient=patient)
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'careplans': list(careplans.values('start', 'stop', 'reasondescription', 'description')),
+        })
 
 @token_required
 @role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_conditions(request, patient_id):
-    patient = get_object_or_404(Patients, id=patient_id)
-    conditions = Conditions.objects.filter(patient=patient)
 
-    return JsonResponse({
-        'id': patient.id,
-        'first': patient.first,
-        'last': patient.last,
-        'conditions': list(conditions.values('start', 'stop', 'description')),
-    })
+    if request.auth_user.userprofile.hospital_role == UserProfile.DOCTOR:
+        patient = get_object_or_404(Patients, id=patient_id)
+        conditions = Conditions.objects.filter(patient=patient)
+
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'conditions': list(conditions.values('start', 'stop', 'description')),
+        })
+    elif request.auth_user.userprofile.hospital_role == UserProfile.PATIENT:
+        p_id = request.auth_user.userprofile.patient_id
+        patient = get_object_or_404(Patients, id=p_id)
+        conditions = Conditions.objects.filter(patient=patient)
+
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'conditions': list(conditions.values('start', 'stop', 'description')),
+        })
 
 @token_required
 @role_required(UserProfile.NURSE, UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_devices(request, patient_id):
-    patient = get_object_or_404(Patients, id=patient_id)
-    devices = Devices.objects.filter(patient=patient)
 
-    return JsonResponse({
-        'id': patient.id,
-        'first': patient.first,
-        'last': patient.last,
-        'devices': list(devices.values('start', 'stop', 'description')),
-    })
+    roles = [UserProfile.DOCTOR, UserProfile.NURSE]
+    if request.auth_user.userprofile.hospital_role in roles:
+        patient = get_object_or_404(Patients, id=patient_id)
+        devices = Devices.objects.filter(patient=patient)
+
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'devices': list(devices.values('start', 'stop', 'description')),
+        })
+    elif request.auth_user.userprofile.hospital_role == UserProfile.PATIENT:
+        p_id = request.auth_user.userprofile.patient_id
+        patient = get_object_or_404(Patients, id=p_id)
+        devices = Devices.objects.filter(patient=patient)
+
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'devices': list(devices.values('start', 'stop', 'description')),
+        })
 
 @token_required
 @role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_imaging_studies(request, patient_id):
-    patient = get_object_or_404(Patients, id=patient_id)
-    imaging_studies = ImagingStudies.objects.filter(patient=patient)
 
-    return JsonResponse({
-        'id': patient.id,
-        'first': patient.first,
-        'last': patient.last,
-        'imaging_studies': list(imaging_studies.values('date', 'modality_description', 'bodysite_description', 'sop_description')),
-    })
+    if request.auth_user.userprofile.hospital_role == UserProfile.DOCTOR:
+        patient = get_object_or_404(Patients, id=patient_id)
+        imaging_studies = ImagingStudies.objects.filter(patient=patient)
+
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'imaging_studies': list(imaging_studies.values('date', 'modality_description', 'bodysite_description', 'sop_description')),
+        })
+    elif request.auth_user.userprofile.hospital_role == UserProfile.PATIENT:
+        p_id = request.auth_user.userprofile.patient_id
+        patient = get_object_or_404(Patients, id=p_id)
+        imaging_studies = ImagingStudies.objects.filter(patient=patient)
+
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'imaging_studies': list(imaging_studies.values('date', 'modality_description', 'bodysite_description', 'sop_description')),
+        })
 
 @token_required
 @role_required(UserProfile.NURSE, UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_immunizations(request, patient_id):
-    patient = get_object_or_404(Patients, id=patient_id)
-    immunizations = Immunizations.objects.filter(patient=patient)
-    return JsonResponse({
-        'id': patient.id,
-        'first': patient.first,
-        'last': patient.last,
-        'immunizations': list(immunizations.values('date', 'description')),
-    })
+
+    roles = [UserProfile.DOCTOR, UserProfile.NURSE]
+    if request.auth_user.userprofile.hospital_role in roles:
+        patient = get_object_or_404(Patients, id=patient_id)
+        immunizations = Immunizations.objects.filter(patient=patient)
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'immunizations': list(immunizations.values('date', 'description')),
+        })
+    elif request.auth_user.userprofile.hospital_role == UserProfile.PATIENT:
+        p_id = request.auth_user.userprofile.patient_id
+        patient = get_object_or_404(Patients, id=p_id)
+        immunizations = Immunizations.objects.filter(patient=patient)
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'immunizations': list(immunizations.values('date', 'description')),
+        })
 
 @token_required
 @role_required(UserProfile.NURSE, UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_medications(request, patient_id):
-    patient = get_object_or_404(Patients, id=patient_id)
-    medications = Medications.objects.filter(patient=patient)
-    return JsonResponse({
-        'id': patient.id,
-        'first': patient.first,
-        'last': patient.last,
-        'medications': list(medications.values('start', 'stop', 'reasondescription', 'description')),
-    })
+
+    roles = [UserProfile.DOCTOR, UserProfile.NURSE]
+    if request.auth_user.userprofile.hospital_role in roles:
+        patient = get_object_or_404(Patients, id=patient_id)
+        medications = Medications.objects.filter(patient=patient)
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'medications': list(medications.values('start', 'stop', 'reasondescription', 'description')),
+        })
+    elif request.auth_user.userprofile.hospital_role == UserProfile.PATIENT:
+        p_id = request.auth_user.userprofile.patient_id
+        patient = get_object_or_404(Patients, id=p_id)
+        medications = Medications.objects.filter(patient=patient)
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'medications': list(medications.values('start', 'stop', 'reasondescription', 'description')),
+        })
 
 @token_required
 @role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_observations(request, patient_id):
-    patient = get_object_or_404(Patients, id=patient_id)
-    observations = Observations.objects.filter(patient=patient)
-    return JsonResponse({
-        'id': patient.id,
-        'first': patient.first,
-        'last': patient.last,
-        'observations': list(observations.values('date', 'category', 'value', 'units', 'description')),
-    })
 
+    if request.auth_user.userprofile.hospital_role == UserProfile.DOCTOR:
+        patient = get_object_or_404(Patients, id=patient_id)
+        observations = Observations.objects.filter(patient=patient)
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'observations': list(observations.values('date', 'category', 'value', 'units', 'description')),
+        })
+    elif  request.auth_user.userprofile.hospital_role == UserProfile.PATIENT:        
+        p_id = request.auth_user.userprofile.patient_id
+        if p_id is None:
+                return JsonResponse({'error': 'No patient record linked to this account'}, status=404)
+        patient = get_object_or_404(Patients, id=p_id)
+        observations = Observations.objects.filter(patient=patient)
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'observations': list(observations.values('date', 'category', 'value', 'units', 'description')),
+        })
+    
 @token_required
 @role_required(UserProfile.DOCTOR, UserProfile.PATIENT)
 def api_patient_procedures(request, patient_id):
-    patient = get_object_or_404(Patients, id=patient_id)
-    procedures = Procedures.objects.filter(patient=patient)
 
-    return JsonResponse({
-        'id': patient.id,
-        'first': patient.first,
-        'last': patient.last,
-        'procedures': list(procedures.values('start', 'stop', 'reasondescription', 'description')),
-    })
+    if request.auth_user.userprofile.hospital_role == UserProfile.DOCTOR:
+        patient = get_object_or_404(Patients, id=patient_id)
+        procedures = Procedures.objects.filter(patient=patient)
+
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'procedures': list(procedures.values('start', 'stop', 'reasondescription', 'description')),
+        })
+    elif request.auth_user.userprofile.hospital_role == UserProfile.PATIENT:
+        p_id = request.auth_user.userprofile.patient_id
+        if p_id is None:
+                return JsonResponse({'error': 'No patient record linked to this account'}, status=404)
+        patient = get_object_or_404(Patients, id=p_id)
+        procedures = Procedures.objects.filter(patient=patient)
+
+        return JsonResponse({
+            'id': patient.id,
+            'first': patient.first,
+            'last': patient.last,
+            'procedures': list(procedures.values('start', 'stop', 'reasondescription', 'description')),
+        })
 
 #######################################################################################################
 @token_required
