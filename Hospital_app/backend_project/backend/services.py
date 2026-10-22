@@ -15,17 +15,11 @@ class LoginResult:
         return self.user is not None
 
 
-def perform_login(request, email, password):
+def perform_login(request, username, password):
     """
     Validates credentials and logs the user in via Django's session auth.
     Returns a LoginResult - contains user, hospital_role, or an error string.
     """
-    try:
-        username = User.objects.get(email=email).username
-    except User.DoesNotExist:
-        return LoginResult(error='Invalid credentials')
-    except User.MultipleObjectsReturned:
-        return LoginResult(error='Invalid credentials')  # don't leak details
 
     user = authenticate(request, username=username, password=password)
     if user is None:

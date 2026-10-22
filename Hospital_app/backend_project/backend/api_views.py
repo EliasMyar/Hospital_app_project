@@ -19,13 +19,13 @@ def api_login(request):
     except json.JSONDecodeError:
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
 
-    email = data.get('email')
+    username = data.get('username')
     password = data.get('password')
 
-    if not email or not password:
+    if not username or not password:
         return JsonResponse({'error': 'Email and password are required'}, status=400)
 
-    result = perform_login(request, email, password)
+    result = perform_login(request, username, password)
 
     if not result.success:
         return JsonResponse({'error': result.error}, status=401)

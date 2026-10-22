@@ -34,13 +34,13 @@ def login_view(request):
     error = None
 
     if request.method == 'POST':
-        email = request.POST.get('email')
+        username = request.POST.get('username')
         password = request.POST.get('password')
 
         try:
             resp = requests.post(
                 f'{settings.BACKEND_URL}/api/login/',
-                json={'email': email, 'password': password},
+                json={'username': username, 'password': password},
                 timeout=5,
             )
         except requests.exceptions.RequestException:
@@ -58,7 +58,7 @@ def login_view(request):
                 return redirect('patient_search')
             elif role == PATIENT:
                 return redirect('patient_me')
-            return redirect('home')
+            
 
         error = resp.json().get('error', 'Invalid credentials')
 
@@ -457,190 +457,3 @@ def patient_record_me(request):
                                                     'procedures': resp.json().get('procedures', [])
                                                     })
 
-
-###### View records for a specific patient - Doctors & Nurses ###########################################
-
-@token_login_required
-def patient_allergies(request, patient_id):
-    token = request.session.get('auth_token')
-
-    try:
-        resp = requests.get(
-            f'{settings.BACKEND_URL}/api/patients_allergies/{patient_id}/',               
-            headers={'Authorization': f'Token {token}'},
-            timeout=5,
-        )
-        if resp.status_code != 200:
-            request.session.flush()
-            return redirect('login')
-    except requests.exceptions.RequestException:
-        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
-
-    
-    return render(request, 'add_record/allergies.html',{'patient_id': patient_id,
-                                                        'patient_first': resp.json().get('first', ''),
-                                                        'patient_last': resp.json().get('last', ''),
-                                                        'allergies': resp.json().get('allergies', []),})
-
-@token_login_required
-def patient_careplans(request, patient_id):
-    token = request.session.get('auth_token')
-
-    try:
-        resp = requests.get(
-            f'{settings.BACKEND_URL}/api/patients_careplans/{patient_id}/',
-            headers={'Authorization': f'Token {token}'},
-            timeout=5,
-        )
-        if resp.status_code != 200:
-            request.session.flush()
-            return redirect('login')
-    except requests.exceptions.RequestException:
-        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
-
-    return render(request, 'add_record/careplans.html', {'patient_id': patient_id,
-                                                        'patient_first': resp.json().get('first', ''),
-                                                        'patient_last': resp.json().get('last', ''),
-                                                        'careplans': resp.json().get('careplans', [])})
-
-@token_login_required
-def patient_conditions(request, patient_id):
-    token = request.session.get('auth_token')
-    try:
-        resp = requests.get(
-            f'{settings.BACKEND_URL}/api/patients_conditions/{patient_id}/',
-            headers={'Authorization': f'Token {token}'},
-            timeout=5,
-        )
-        if resp.status_code != 200:
-            request.session.flush()
-            return redirect('login')
-    except requests.exceptions.RequestException:
-        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
-
-    return render(request, 'add_record/conditions.html', {'patient_id': patient_id,
-                                                        'patient_first': resp.json().get('first', ''),
-                                                        'patient_last': resp.json().get('last', ''),
-                                                        'conditions': resp.json().get('conditions', [])})
-
-@token_login_required
-def patient_devices(request, patient_id):   
-    token = request.session.get('auth_token')
-    try:
-        resp = requests.get(
-            f'{settings.BACKEND_URL}/api/patients_devices/{patient_id}/',
-            headers={'Authorization': f'Token {token}'},
-            timeout=5,
-        )
-        if resp.status_code != 200:
-            request.session.flush()
-            return redirect('login')
-    except requests.exceptions.RequestException:
-        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
-
-    return render(request, 'add_record/devices.html', {'patient_id': patient_id,
-                                                        'patient_first': resp.json().get('first', ''),
-                                                        'patient_last': resp.json().get('last', ''),
-                                                        'devices': resp.json().get('devices', [])})
-
-@token_login_required
-def patient_imaging_studies(request, patient_id):
-    token = request.session.get('auth_token')
-    try:
-        resp = requests.get(
-            f'{settings.BACKEND_URL}/api/patients_imaging_studies/{patient_id}/',
-            headers={'Authorization': f'Token {token}'},
-            timeout=5,
-        )
-        if resp.status_code != 200:
-            request.session.flush()
-            return redirect('login')
-    except requests.exceptions.RequestException:
-        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
-    
-    return render(request, 'add_record/imaging_studies.html', {'patient_id': patient_id,
-                                                        'patient_first': resp.json().get('first', ''),
-                                                        'patient_last': resp.json().get('last', ''),
-                                                        'imaging_studies': resp.json().get('imaging_studies', [])})
-
-@token_login_required
-def patient_immunizations(request, patient_id):
-    token = request.session.get('auth_token')
-    try:
-        resp = requests.get(
-            f'{settings.BACKEND_URL}/api/patients_immunizations/{patient_id}/',
-            headers={'Authorization': f'Token {token}'},
-            timeout=5,
-        )
-        if resp.status_code != 200:
-            request.session.flush()
-            return redirect('login')
-    except requests.exceptions.RequestException:
-        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
-       
-    return render(request, 'add_record/immunizations.html', {'patient_id': patient_id,
-                                                           'patient_first': resp.json().get('first', ''),
-                                                           'patient_last': resp.json().get('last', ''),
-                                                           'immunizations': resp.json().get('immunizations', [])})
-
-@token_login_required
-def patient_medications(request, patient_id):
-    token = request.session.get('auth_token')
-    try:
-        resp = requests.get(
-            f'{settings.BACKEND_URL}/api/patients_medications/{patient_id}/',
-            headers={'Authorization': f'Token {token}'},
-            timeout=5,
-        )
-        if resp.status_code != 200:
-            request.session.flush()
-            return redirect('login')
-    except requests.exceptions.RequestException:
-        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
-        
-    return render(request, 'add_record/medications.html', {'patient_id': patient_id,
-                                                            'patient_first': resp.json().get('first', ''),
-                                                            'patient_last': resp.json().get('last', ''),
-                                                            'medications': resp.json().get('medications', [])})
-
-@token_login_required
-def patient_observations(request, patient_id):
-    token = request.session.get('auth_token')
-    try:
-        resp = requests.get(
-            f'{settings.BACKEND_URL}/api/patients_observations/{patient_id}/',
-            headers={'Authorization': f'Token {token}'},
-            timeout=5,
-        )
-        if resp.status_code != 200:
-            request.session.flush()
-            return redirect('login')
-    except requests.exceptions.RequestException:
-        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
-        
-    return render(request, 'add_record/observations.html', {'patient_id': patient_id,
-                                                            'patient_first': resp.json().get('first', ''),
-                                                            'patient_last': resp.json().get('last', ''),
-                                                            'observations': resp.json().get('observations', [])})
-
-@token_login_required
-def patient_procedures(request, patient_id):
-    token = request.session.get('auth_token')
-    try:
-        resp = requests.get(
-            f'{settings.BACKEND_URL}/api/patients_procedures/{patient_id}/',
-            headers={'Authorization': f'Token {token}'},
-            timeout=5,
-        )
-        if resp.status_code != 200:
-            request.session.flush()
-            return redirect('login')
-    except requests.exceptions.RequestException:
-        return render(request, 'login.html', {'error': 'Unable to reach the server.'})
-        
-    return render(request, 'add_record/procedures.html', {'patient_id': patient_id,
-                                                            'patient_first': resp.json().get('first', ''),
-                                                            'patient_last': resp.json().get('last', ''),
-                                                            'procedures': resp.json().get('procedures', [])})
-
-##########################################################################################################
