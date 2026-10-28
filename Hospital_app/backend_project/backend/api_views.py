@@ -50,7 +50,11 @@ def api_logout(request):
 @token_required
 @role_required(UserProfile.DOCTOR)
 def api_patients(request):
-    patients = list(Patients.objects.all().values())
+
+    patients = list(Patients.objects.all().values('id', 'prefix', 'first', 'middle',
+                    'last', 'suffix', 'birthdate', 'gender',
+                    'marital', 'deathdate', 'maiden', 'race',
+                    'ethnicity'))
     return JsonResponse({'patients': patients})
 
 
@@ -61,7 +65,9 @@ def api_patient_search(request):
     if len(q) < 2:
         return JsonResponse({'results': []})
 
-    if request.auth_user.userprofile.hospital_role == UserProfile.NURSE:
+    role = request.auth_user.userprofile.hospital_role
+
+    if role == UserProfile.NURSE:
 
         patients = Patients.objects.filter(Q(first__icontains=q) | Q(last__icontains=q)
                                             ).order_by('last', 'first').values('id', 'first', 'last', 'birthdate')[:10]
@@ -71,7 +77,7 @@ def api_patient_search(request):
             for p in patients
         ]
         return JsonResponse({'results': results})
-    elif request.auth_user.userprofile.hospital_role == UserProfile.DOCTOR:
+    elif role == UserProfile.DOCTOR:
 
         patients = Patients.objects.filter(Q(first__icontains=q) | Q(last__icontains=q)
                                            ).order_by('last', 'first').values('id', 'prefix', 'first',

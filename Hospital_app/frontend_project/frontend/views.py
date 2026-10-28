@@ -48,8 +48,8 @@ def login_view(request):
 
         if resp.status_code == 200:
             data = resp.json()
-            request.session['auth_token'] = data['token']
-            request.session['hospital_role'] = data['hospital_role']
+            request.session['auth_token'] = data['token']             # Assign users's authorization token to session
+            request.session['hospital_role'] = data['hospital_role']  # Assign user's role to session
 
             role = data['hospital_role']
             if role == DOCTOR:
@@ -131,34 +131,41 @@ def patient_data(request):
 
 @token_login_required
 def patient_search(request):
+    token = request.session.get('auth_token')
+    role = request.session.get('hospital_role')
     query = request.GET.get('q', '').strip()
     results = []
     error = None
+    try:
+        resp = requests.get(
+            f'{settings.BACKEND_URL}/api/patients_search/',
+            params={'q': query},
+            headers={'Authorization': f'Token {token}'},
+            timeout=5,
+        )
+    except requests.exceptions.RequestException:
+            error = 'Unable to reach the server. Please try again.'
 
-    if query:
-            token = request.session.get('auth_token')
-            try:
-                resp = requests.get(
-                    f'{settings.BACKEND_URL}/api/patients_search/',
-                    params={'q': query},
-                    headers={'Authorization': f'Token {token}'},
-                    timeout=5,
-                )
+    # Role verification because Doctors and nurses share the same search_API so Doctors accidently could not acces this frontend
+    if role == NURSE:
+
+        if query:               
+                
                 if resp.status_code == 200:
                     results = resp.json().get('results', [])
-                elif resp.status_code == 401:
+                else:
                     request.session.flush()
-                    return redirect('login')
-                elif resp.status_code == 403:
-                    error = 'You do not have permission to search patients.'
-            except requests.exceptions.RequestException:
-                error = 'Unable to reach the server. Please try again.'
+                    return redirect('login')           
+            
 
-    return render(request, 'patient_search.html', {
-            'query': query,
-            'results': results,
-            'error': error,
-        })
+        return render(request, 'patient_search.html', {
+                'query': query,
+                'results': results,
+                'error': error,
+            })
+    else:
+        request.session.flush()
+        return redirect('login')
 
 # Nurse
 @token_login_required

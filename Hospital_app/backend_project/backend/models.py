@@ -198,7 +198,7 @@ class Procedures(models.Model):
 class UserProfile(models.Model):
 
     DOCTOR = 1
-    NURSE = 2
+    NURSE = 2 
     PATIENT = 3
 
     ROLE_CHOICES = [

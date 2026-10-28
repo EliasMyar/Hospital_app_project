@@ -11,7 +11,7 @@ def token_required(view_func):
         if not auth_header.startswith('Token '): 
             return JsonResponse({'error': 'Missing token'}, status=401) 
         try: 
-            token = AuthToken.objects.select_related('user').get( key=auth_header.split(' ', 1)[1] ) 
+            token = AuthToken.objects.select_related('user').get( key=auth_header.split(' ', 1)[1] )  # Authentication 
         except AuthToken.DoesNotExist: 
             return JsonResponse({'error': 'Invalid token'}, status=401) 
         if token.is_expired(): 
