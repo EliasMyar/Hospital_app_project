@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:18.4            # use the same major version as your local PostgreSQL (psql --version)
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # *.sql files run once, when the volume is first created
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    # no "ports:" on purpose: the database is only reachable from the other containers
+
+  backend:
+    build: ./backend_project
+    environment:
+      SECRET_KEY_backend: ${SECRET_KEY_backend}
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend   # "backend" is the Host header the frontend container uses
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: db
+      DB_PORT: "5432"
+    volumes:
+      - ./.certs:/.certs:ro
+    ports:
+      - "127.0.0.1:8001:8001"      # only this machine; needed for the admin site and curl tests
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend_project
+    environment:
+      SECRET_KEY_frontend: ${SECRET_KEY_frontend}
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      BACKEND_URL: https://backend:8001
+      REQUESTS_CA_BUNDLE: ${REQUESTS_CA_BUNDLE}        # lets the requests library trust the mkcert CA
+    volumes:
+      - ./.certs:/.certs:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  
