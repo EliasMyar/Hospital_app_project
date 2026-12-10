@@ -4,6 +4,13 @@ Three containers: `db` (PostgreSQL), `backend` (Django API, port 8001) and `fron
 
 ## One-time setup
 1. Install Docker Desktop and [mkcert](https://github.com/FiloSottile/mkcert).
+   
+   on MacOS brew can be used:
+   ```
+   brew install mkcert
+   ```
+
+
 2. Create local HTTPS certificates (each person makes their own; never share them):
    ```powershell
    mkcert -install
@@ -11,6 +18,17 @@ Three containers: `db` (PostgreSQL), `backend` (Django API, port 8001) and `fron
    mkcert -cert-file .certs\cert.pem -key-file .certs\key.pem localhost 127.0.0.1 ::1 backend
    copy "$(mkcert -CAROOT)\rootCA.pem" .certs\rootCA.pem
    ```
+
+   On MacOS:
+   ```
+   mkcert -install
+   mkdir .certs
+   mkcert -cert-file .certs/backend.pem -key-file .certs/backend-key.pem localhost 127.0.0.1 ::1 backend
+   mkcert -cert-file .certs/frontend.pem -key-file .certs/frontend-key.pem localhost 127.0.0.1 ::1 frontend
+   cp "$(mkcert -CAROOT)/rootCA.pem" .certs/rootCA.pem
+   ```
+
+
    The name `backend` in that list is required: the frontend container reaches the API at `https://backend:8001`.
 3. Copy `.env.example` to `.env` and fill in the values.
 4. Check that `db/init/` contains `01_schema.sql` and `02_data.sql` (see `db/init/README.txt`).

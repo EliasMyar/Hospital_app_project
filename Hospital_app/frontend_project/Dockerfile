@@ -17,4 +17,4 @@ USER appuser
 EXPOSE 8000
 
 # apply migrations, collect static files, then serve over HTTPS
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn frontend_project.wsgi:application --bind 0.0.0.0:8000 --workers 3 --certfile /.certs/localhost+2.pem --keyfile /.certs/localhost+2-key.pem"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn frontend_project.wsgi:application --bind 0.0.0.0:8000 --workers 3 --certfile /.certs/frontend.pem --keyfile /.certs/frontend-key.pem"]

@@ -20,7 +20,7 @@ services:
     build: ./backend_project
     environment:
       SECRET_KEY_backend: ${SECRET_KEY_backend}
-      DEBUG: "False"
+      DEBUG: "True"
       ALLOWED_HOSTS: localhost,127.0.0.1,backend   # "backend" is the Host header the frontend container uses
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
@@ -30,7 +30,7 @@ services:
     volumes:
       - ./.certs:/.certs:ro
     ports:
-      - "127.0.0.1:8001:8001"      # only this machine; needed for the admin site and curl tests
+      - "8001:8001"      # only this machine; needed for the admin site and curl tests
     depends_on:
       db:
         condition: service_healthy
@@ -40,14 +40,14 @@ services:
     build: ./frontend_project
     environment:
       SECRET_KEY_frontend: ${SECRET_KEY_frontend}
-      DEBUG: "False"
-      ALLOWED_HOSTS: localhost,127.0.0.1
+      DEBUG: "True"
+      ALLOWED_HOSTS: localhost,127.0.0.1,frontend
       BACKEND_URL: https://backend:8001
       REQUESTS_CA_BUNDLE: ${REQUESTS_CA_BUNDLE}        # lets the requests library trust the mkcert CA
     volumes:
       - ./.certs:/.certs:ro
     ports:
-      - "127.0.0.1:8000:8000"
+      - "8000:8000"
     depends_on:
       - backend
     restart: unless-stopped
